@@ -14,7 +14,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $validator = Join-Path $repoRoot 'scripts/validate-plugin.ps1'
-$tracked = @('plugins', '.claude-plugin', '.agents', '.claude/agents', '.claude/settings.json', '.codex', 'CLAUDE.md', 'AGENTS.md', 'README.md', 'docs/usage.md', 'docs/project-overview.md', 'templates/new-project-CLAUDE.md')
+$tracked = @('plugins', '.claude-plugin', '.claude/agents', '.claude/settings.json', 'CLAUDE.md', 'README.md', 'docs/usage.md', 'docs/project-overview.md')
 
 function Edit-File([string]$Root, [string]$Relative, [string]$Old, [string]$New) {
     $path = Join-Path $Root $Relative
@@ -31,24 +31,16 @@ function Add-ToSkill([string]$Root, [string]$Skill, [string]$Line) {
 
 $cases = @(
     @{ Name = 'unchanged tree passes'; Exit = 0; Match = 'validation passed'; Mutate = { param($r) } },
-    @{ Name = 'Claude manifest version differs'; Exit = 1; Match = 'Manifest versions differ'
+    @{ Name = 'Claude manifest version differs from documented notes'; Exit = 1; Match = 'newest version note'
        Mutate = { param($r) Edit-File $r 'plugins/almont/.claude-plugin/plugin.json' '"version": "' '"version": "9.' } },
     @{ Name = 'Claude manifest name wrong'; Exit = 1; Match = 'Claude manifest name'
        Mutate = { param($r) Edit-File $r 'plugins/almont/.claude-plugin/plugin.json' '"name": "almont"' '"name": "other"' } },
-    @{ Name = 'Codex manifest name wrong'; Exit = 1; Match = 'Codex manifest name'
-       Mutate = { param($r) Edit-File $r 'plugins/almont/.codex-plugin/plugin.json' '"name": "almont"' '"name": "other"' } },
-    @{ Name = 'Codex manifest version differs'; Exit = 1; Match = 'Manifest versions differ'
-       Mutate = { param($r) Edit-File $r 'plugins/almont/.codex-plugin/plugin.json' '"version": "' '"version": "9.' } },
     @{ Name = 'Claude catalog invalid JSON'; Exit = 1; Match = 'Invalid JSON'
        Mutate = { param($r) Edit-File $r '.claude-plugin/marketplace.json' '"plugins": [' '"plugins": [,' } },
-    @{ Name = 'Codex catalog invalid JSON'; Exit = 1; Match = 'Invalid JSON'
-       Mutate = { param($r) Edit-File $r '.agents/plugins/marketplace.json' '"plugins": [' '"plugins": [,' } },
     @{ Name = 'Claude catalog points elsewhere'; Exit = 1; Match = 'Claude catalog source'
        Mutate = { param($r) Edit-File $r '.claude-plugin/marketplace.json' './plugins/almont' './plugins/other' } },
-    @{ Name = 'Codex catalog points elsewhere'; Exit = 1; Match = 'Codex catalog source'
-       Mutate = { param($r) Edit-File $r '.agents/plugins/marketplace.json' './plugins/almont' './plugins/other' } },
-    @{ Name = 'Codex catalog lists another plugin'; Exit = 1; Match = "exactly one 'almont'"
-       Mutate = { param($r) Edit-File $r '.agents/plugins/marketplace.json' '      "name": "almont",' '      "name": "other",' } },
+    @{ Name = 'Claude catalog lists another plugin'; Exit = 1; Match = "exactly one 'almont'"
+       Mutate = { param($r) Edit-File $r '.claude-plugin/marketplace.json' '      "name": "almont",' '      "name": "other",' } },
     @{ Name = 'skill removed'; Exit = 1; Match = 'Skills are'
        Mutate = { param($r) Remove-Item -Recurse -Force (Join-Path $r 'plugins/almont/skills/planning') } },
     @{ Name = 'extra skill added'; Exit = 1; Match = 'Skills are'
@@ -81,8 +73,6 @@ $cases = @(
        Mutate = { param($r) Edit-File $r '.claude/agents/project-validator.md' 'disallowedTools: Agent' 'disallowedTools: None' } },
     @{ Name = 'usage table differs from a Claude profile'; Exit = 1; Match = 'says haiku/low but the configuration is haiku/high'
        Mutate = { param($r) Edit-File $r '.claude/agents/project-validator.md' 'effort: low' 'effort: high' } },
-    @{ Name = 'usage table differs from a Codex profile'; Exit = 1; Match = "Codex role 'project_explorer'"
-       Mutate = { param($r) Edit-File $r '.codex/agents/project-explorer.toml' 'model_reasoning_effort = "high"' 'model_reasoning_effort = "low"' } },
     @{ Name = 'usage table differs from the primary agent settings'; Exit = 1; Match = "role '(primary)'"
        Mutate = { param($r) Edit-File $r '.claude/settings.json' '"effortLevel":  "medium"' '"effortLevel":  "low"' } },
     @{ Name = 'configured role is missing from the usage table'; Exit = 1; Match = "role 'project-test-writer' is configured but missing"
@@ -103,10 +93,6 @@ $cases = @(
        Mutate = { param($r) Edit-File $r '.claude/agents/project-reviewer.md' 'tools: Read, Grep, Glob, Bash' 'tools:' } },
     @{ Name = 'Claude profile has no name'; Exit = 1; Match = 'has no name'
        Mutate = { param($r) Edit-File $r '.claude/agents/project-reviewer.md' 'name: project-reviewer' 'label: project-reviewer' } },
-    @{ Name = 'template loses a delegation sentence'; Exit = 1; Match = 'templates/new-project-CLAUDE.md no longer contains'
-       Mutate = { param($r) Edit-File $r 'templates/new-project-CLAUDE.md' 'pays for its startup cost' 'pays off' } },
-    @{ Name = 'AGENTS.md loses the high-risk sentence'; Exit = 1; Match = 'AGENTS.md no longer contains'
-       Mutate = { param($r) Edit-File $r 'AGENTS.md' 'High-risk changes always get an independent review' 'Review as needed' } },
     @{ Name = 'usage guide has no version note'; Exit = 1; Match = "no 'Version X.Y.Z' note"
        Mutate = { param($r) $p = Join-Path $r 'docs/usage.md'
            $t = (Get-Content -LiteralPath $p -Raw -Encoding UTF8) -replace '(?m)^Version ', 'Release '

@@ -1,8 +1,0 @@
-name = "project_validator"
-description = "Run known validation commands and report actionable results."
-model = "gpt-6.1-sol"
-model_reasoning_effort = "low"
-developer_instructions = """
-Run the assigned checks. Do not edit repository files or delegate.
-Report the commands, results, and first actionable error for each failed check.
-"""

@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-Validates the structure of the almont plugin package and its marketplace catalogs.
+Validates the structure of the almont plugin package and its marketplace catalog.
 
 .DESCRIPTION
 Covers the structural checks from docs/usage.md "Validate Plugin Changes" (items 1 and 2):
-manifests and catalogs parse as JSON, names and versions align, catalog paths resolve to
+the manifest and catalog parse as JSON, the name matches, the catalog path resolves to
 the plugin package, the skill set is exactly planning/refining/implementing, each skill has
 valid frontmatter, and local links stay inside the package.
 
@@ -46,25 +46,17 @@ function Test-InsideDirectory([string]$Path, [string]$Directory) {
 $RepoRoot = [System.IO.Path]::GetFullPath($RepoRoot)
 $pluginDir = Join-Path $RepoRoot "plugins/$PluginName"
 
-# 1. Plugin manifests: name and version alignment.
+# 1. Plugin manifest: name and version.
 $claudeManifest = Read-Json (Join-Path $pluginDir '.claude-plugin/plugin.json')
-$codexManifest = Read-Json (Join-Path $pluginDir '.codex-plugin/plugin.json')
-foreach ($entry in @(@('Claude', $claudeManifest), @('Codex', $codexManifest))) {
-    $manifest = $entry[1]
-    if ($null -eq $manifest) { continue }
-    if ($manifest.name -ne $PluginName) { Add-Failure "$($entry[0]) manifest name is '$($manifest.name)', expected '$PluginName'." }
-    if ([string]::IsNullOrWhiteSpace($manifest.version)) { Add-Failure "$($entry[0]) manifest has no version." }
-}
-if ($claudeManifest -and $codexManifest -and $claudeManifest.version -ne $codexManifest.version) {
-    Add-Failure "Manifest versions differ: Claude '$($claudeManifest.version)' vs Codex '$($codexManifest.version)'."
+if ($claudeManifest) {
+    if ($claudeManifest.name -ne $PluginName) { Add-Failure "Claude manifest name is '$($claudeManifest.name)', expected '$PluginName'." }
+    if ([string]::IsNullOrWhiteSpace($claudeManifest.version)) { Add-Failure "Claude manifest has no version." }
 }
 
-# 2. Catalogs: plugin entry named almont, source resolving to the plugin package.
+# 2. Catalog: plugin entry named almont, source resolving to the plugin package.
 $claudeCatalog = Read-Json (Join-Path $RepoRoot '.claude-plugin/marketplace.json')
-$codexCatalog = Read-Json (Join-Path $RepoRoot '.agents/plugins/marketplace.json')
 $catalogs = @(
-    @{ Label = 'Claude catalog'; Data = $claudeCatalog; Source = { param($p) $p.source } },
-    @{ Label = 'Codex catalog'; Data = $codexCatalog; Source = { param($p) $p.source.path } }
+    @{ Label = 'Claude catalog'; Data = $claudeCatalog; Source = { param($p) $p.source } }
 )
 foreach ($catalog in $catalogs) {
     if ($null -eq $catalog.Data) { continue }
@@ -149,7 +141,7 @@ if ($claudeManifest -and $claudeManifest.version) {
         } else {
             $newest = ($noted | Sort-Object -Descending | Select-Object -First 1).ToString()
             if ($newest -ne $claudeManifest.version) {
-                Add-Failure "$doc newest version note is $newest, but the manifests are $($claudeManifest.version)."
+                Add-Failure "$doc newest version note is $newest, but the manifest is $($claudeManifest.version)."
             }
         }
     }
@@ -233,74 +225,39 @@ if (Test-Path -LiteralPath $claudeAgentsDir -PathType Container) {
     Add-Failure "Missing directory: .claude/agents"
 }
 
-$codexProfiles = @{}
-$codexAgentsDir = Join-Path $RepoRoot '.codex/agents'
-if (Test-Path -LiteralPath $codexAgentsDir -PathType Container) {
-    foreach ($file in Get-ChildItem -LiteralPath $codexAgentsDir -Filter '*.toml') {
-        $tomlText = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
-        $codexProfiles[(Get-MatchValue $tomlText '(?m)^name\s*=\s*"([^"]+)"')] = @{
-            Model = Get-MatchValue $tomlText '(?m)^model\s*=\s*"([^"]+)"'
-            Effort = Get-MatchValue $tomlText '(?m)^model_reasoning_effort\s*=\s*"([^"]+)"'
-        }
-    }
-} else {
-    Add-Failure "Missing directory: .codex/agents"
-}
-$codexConfigPath = Join-Path $RepoRoot '.codex/config.toml'
-$codexConfigText = if (Test-Path -LiteralPath $codexConfigPath) { Get-Content -LiteralPath $codexConfigPath -Raw -Encoding UTF8 } else { '' }
-
 $usagePath = Join-Path $RepoRoot 'docs/usage.md'
 if (-not (Test-Path -LiteralPath $usagePath -PathType Leaf)) {
     Add-Failure 'Missing docs/usage.md.'
 } else {
     $tableClaude = @{}
-    $tableCodex = @{}
     foreach ($line in (Get-Content -LiteralPath $usagePath -Encoding UTF8)) {
-        $cells = [regex]::Match($line, '^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*$')
+        $cells = [regex]::Match($line, '^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*$')
         if (-not $cells.Success) { continue }
         $claudeCell = $cells.Groups[2].Value
-        $codexCell = $cells.Groups[3].Value
         $row = [regex]::Match($claudeCell, '^`(project-[a-z-]+)`:\s*(\w+),\s*(\w+)$')
         if ($row.Success) { $tableClaude[$row.Groups[1].Value] = @{ Model = $row.Groups[2].Value.ToLowerInvariant(); Effort = $row.Groups[3].Value } }
         $primary = [regex]::Match($claudeCell, '^\w+ \(`(\w+)`\),\s*(\w+)$')
         if ($primary.Success) { $tableClaude['(primary)'] = @{ Model = $primary.Groups[1].Value; Effort = $primary.Groups[2].Value } }
-        $row = [regex]::Match($codexCell, '^`(project_[a-z_]+)`:\s*(.+?),\s*(\w+)$')
-        if ($row.Success) { $tableCodex[$row.Groups[1].Value] = @{ Model = ($row.Groups[2].Value.ToLowerInvariant() -replace ' ', '-'); Effort = $row.Groups[3].Value } }
-        $primary = [regex]::Match($codexCell, '\(`([^`]+)`\),\s*(\w+)$')
-        if ($primary.Success) { $tableCodex['(primary)'] = @{ Model = $primary.Groups[1].Value; Effort = $primary.Groups[2].Value } }
     }
     if ($tableClaude.Count -eq 0) { Add-Failure 'docs/usage.md has no parsable Claude Code role table.' }
 
     $claudeActual = @{} + $claudeProfiles
     if ($settings) { $claudeActual['(primary)'] = @{ Model = $settings.model; Effort = $settings.effortLevel } }
-    $codexActual = @{} + $codexProfiles
-    $codexActual['(primary)'] = @{
-        Model = Get-MatchValue $codexConfigText '(?m)^model\s*=\s*"([^"]+)"'
-        Effort = Get-MatchValue $codexConfigText '(?m)^model_reasoning_effort\s*=\s*"([^"]+)"'
+    foreach ($key in $claudeActual.Keys) {
+        if (-not $tableClaude.ContainsKey($key)) { Add-Failure "Claude Code role '$key' is configured but missing from the docs/usage.md table."; continue }
+        $want = $tableClaude[$key]; $have = $claudeActual[$key]
+        if ($want.Model -ne $have.Model -or $want.Effort -ne $have.Effort) {
+            Add-Failure "Claude Code role '$key': docs/usage.md says $($want.Model)/$($want.Effort) but the configuration is $($have.Model)/$($have.Effort)."
+        }
     }
-    $comparisons = @(
-        @{ Label = 'Claude Code'; Table = $tableClaude; Actual = $claudeActual },
-        @{ Label = 'Codex'; Table = $tableCodex; Actual = $codexActual }
-    )
-    foreach ($cmp in $comparisons) {
-        foreach ($key in $cmp.Actual.Keys) {
-            if (-not $cmp.Table.ContainsKey($key)) { Add-Failure "$($cmp.Label) role '$key' is configured but missing from the docs/usage.md table."; continue }
-            $want = $cmp.Table[$key]; $have = $cmp.Actual[$key]
-            if ($want.Model -ne $have.Model -or $want.Effort -ne $have.Effort) {
-                Add-Failure "$($cmp.Label) role '$key': docs/usage.md says $($want.Model)/$($want.Effort) but the configuration is $($have.Model)/$($have.Effort)."
-            }
-        }
-        foreach ($key in $cmp.Table.Keys) {
-            if (-not $cmp.Actual.ContainsKey($key)) { Add-Failure "$($cmp.Label) role '$key' is in the docs/usage.md table but has no configuration." }
-        }
+    foreach ($key in $tableClaude.Keys) {
+        if (-not $claudeActual.ContainsKey($key)) { Add-Failure "Claude Code role '$key' is in the docs/usage.md table but has no configuration." }
     }
 }
 
 # The shared delegation rule is repeated in several instruction files; keep its key sentences aligned.
 $delegationChecks = @(
-    @{ File = 'CLAUDE.md'; Phrases = @('pays for its startup cost', 'high-risk changes', 'return a blocker instead of asking the user', 'at most two active subagents') },
-    @{ File = 'templates/new-project-CLAUDE.md'; Phrases = @('pays for its startup cost', 'high-risk changes', 'return a blocker instead of asking the user', 'at most two active subagents') },
-    @{ File = 'AGENTS.md'; Phrases = @('pays for its startup cost', 'High-risk changes always get an independent review', 'return a blocker instead of asking the user') }
+    @{ File = 'CLAUDE.md'; Phrases = @('pays for its startup cost', 'high-risk changes', 'return a blocker instead of asking the user', 'at most two active subagents') }
 )
 foreach ($check in $delegationChecks) {
     $checkPath = Join-Path $RepoRoot $check.File

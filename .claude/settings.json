@@ -30,9 +30,7 @@
                                     "PowerShell(gh pr create *)",
                                     "PowerShell(gh pr merge *)",
                                     "Edit(/CLAUDE.md)",
-                                    "Edit(/AGENTS.md)",
                                     "Edit(/.claude/**)",
-                                    "Edit(/.codex/**)",
                                     "Edit(/.github/**)"
                                 ]
                     }
