@@ -14,7 +14,7 @@ Accepted
 
 ## Decision
 
-Extend `scripts/validate-plugin.ps1` to require that both files still mention 13 key terms: Senior Staff Engineer, DDD, SOLID, DRY, TDD, idempotency, SSRF, injection, authorization, backward compatibility, trade-off, secrets, and browser. Matching is case-insensitive. Add two cases to `scripts/test-validate-plugin.ps1`, one removing a term from each side.
+Extend `scripts/validate-plugin.ps1` to require that both files still mention 13 key terms: Senior Staff Engineer, DDD, SOLID, DRY, TDD, idempotency, SSRF, unsafe file handling, authorization, backward compatibility, trade-off, secrets, and browser. Matching is by whole word, with an optional plural "s" because the reference writes "trade-offs" where `CLAUDE.md` writes "trade-off". The five acronyms match case-sensitively so `DRY` cannot be satisfied by "dry-run"; the other terms ignore case, and spaces in a phrase match any whitespace so a line wrap does not break it. "Injection" was not used as a term because "dependency injection" in the SOLID guidance would satisfy it. Add two cases to `scripts/test-validate-plugin.ps1`, one removing a term from each side.
 
 Generating the reference from `CLAUDE.md` was rejected: the plugin text is intentionally adapted for use outside the repository, and generation would need a templating layer for one file.
 
