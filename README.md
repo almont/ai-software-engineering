@@ -1,6 +1,6 @@
 # AI Presets Boilerplate
 
-Reusable AI agent instructions, presets, and team review workflows centered on one canonical `CLAUDE.md` file.
+Reusable engineering instructions, presets, and review workflows for Claude Code and Codex, centered on one canonical `CLAUDE.md` file.
 
 This repository is intentionally documentation-first. It is a source of truth for agent behavior, review prompts, and reusable project setup guidance that can be copied into new projects. There is no install script, package manager, or runtime.
 
@@ -54,6 +54,9 @@ All durable repository documentation should be written in English.
 /
   README.md
   CLAUDE.md
+  AGENTS.md
+  .claude/
+  .codex/
   presets/
   templates/
   examples/
@@ -63,6 +66,8 @@ All durable repository documentation should be written in English.
 ## Core Files
 
 - `CLAUDE.md`: canonical AI agent instructions for new repositories.
+- `AGENTS.md`: Codex entry point for the shared instructions.
+- `.claude/` and `.codex/`: native model defaults and subagent profiles.
 - `presets/`: reusable review, implementation, and flow-mapping prompts.
 - `templates/`: copy-ready files, review requests, and project setup templates.
 - `examples/`: project-specific preset combinations.
@@ -71,7 +76,7 @@ All durable repository documentation should be written in English.
 ## How To Use In A New Project
 
 1. Copy `templates/new-project-CLAUDE.md` to `CLAUDE.md` in a target repository.
-2. Configure or prompt any AI tools that do not discover `CLAUDE.md` automatically to read it before working.
+2. Configure Claude Code, Codex, or both using the [client setup guide](docs/usage.md#adopt-in-another-repository).
 3. Copy `presets/` and `templates/` completely into the target repository.
 4. Copy `templates/project-overview.md` to `docs/project-overview.md` if the target repository does not already have a project overview.
 
@@ -110,6 +115,7 @@ Then inspect the source presets repository:
 - Read `templates/new-project-CLAUDE.md`.
 - Read `templates/project-overview.md`.
 - Read available files under `presets/`, `templates/`, and `examples/`.
+- Inspect the source and target `.claude/` and `.codex/` settings, agent profiles, and Codex `AGENTS.md` for the clients the target team uses.
 - Treat `presets/` and `templates/` as operational assets that must be copied completely, not filtered by immediate relevance.
 
 Apply the presets conservatively:
@@ -117,6 +123,7 @@ Apply the presets conservatively:
 - Copy `presets/` and `templates/` completely and recursively, preserving every file, subdirectory, hidden file, example, asset, and seemingly unused item.
 - Do not copy only the files that look relevant or useful for the immediate task.
 - Do not simplify, deduplicate, reorganize, or remove files from `presets/` or `templates/` during adoption unless I explicitly approve the removal.
+- For Claude Code, merge the shared model and subagent settings and adopt the `.claude/agents/` profiles. For Codex, add the entry point to `AGENTS.md`, merge the shared model and subagent settings, and adopt the `.codex/agents/` profiles. Apply both when requested. Preserve current permission settings and keep any conflicts pending for reconciliation.
 - If `CLAUDE.md` is missing, create it from `templates/new-project-CLAUDE.md` and adapt it to the target project.
 - If `CLAUDE.md` already exists, merge source guidance into it without replacing or filtering project-specific content.
 - Preserve existing architecture notes, business rules, commands, testing guidance, deployment notes, ownership boundaries, and team conventions.
@@ -155,12 +162,16 @@ After editing, report:
 5. Conflicts or trade-offs resolved.
 6. Confirmation that `presets/` and `templates/` were copied completely.
 7. Confirmation that instruction content was preserved or merged without relevance filtering.
-8. Validation performed.
+8. Validation performed, including client discovery and any profile or settings conflicts that remain.
 ```
 
 ## Git Branch and Pull Request Workflow
 
 Start new implementations on a dedicated task branch from freshly fetched remote main, or the remote default branch when main is absent. See [the canonical workflow](CLAUDE.md#git-branch-and-pull-request-workflow) for worktree checks, branch naming, and pull request requirements.
+
+## Parallel Agent Workflow
+
+The [project workflow](CLAUDE.md#parallel-agent-workflow) delegates each task to a suitable subagent and uses a second agent only for independent work. See [Claude Code and Codex setup](docs/usage.md#parallel-agents-in-claude-code-and-codex) to reuse the configuration.
 
 ## How To Plan A New Feature
 

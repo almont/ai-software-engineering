@@ -19,7 +19,7 @@ All documentation in this repository must be written in English. If a user provi
 - New canonical guidance appears in matching templates, usage, README, and overview files where relevant.
 - All documentation is in English.
 - Agent instructions preserve the Staff Engineer posture.
-- Tool-specific instruction files are not reintroduced unless the project intentionally changes back to mirrored instructions.
+- Keep `AGENTS.md` as a short Codex entry point to `CLAUDE.md`. Keep the role assignments aligned across `.claude/agents/`, `.codex/agents/`, and the usage guide. Validate discovery and delegation in each client when its CLI is available.
 - Presets include concrete focus areas and output expectations.
 - Templates are copy-ready.
 - Examples reference existing files.
