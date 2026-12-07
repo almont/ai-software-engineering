@@ -170,7 +170,7 @@ After editing, report:
 
 ## Git Branch and Pull Request Workflow
 
-Start new implementations on a dedicated task branch from freshly fetched remote main, or the remote default branch when main is absent. See [the canonical workflow](CLAUDE.md#git-branch-and-pull-request-workflow) for worktree checks, branch naming, and pull request requirements.
+Start new implementations on a dedicated task branch from a verified base. Use the remote main or remote default when available. A repository without a remote branch can start from a local base. See [the canonical workflow](CLAUDE.md#git-branch-and-pull-request-workflow) for setup, worktree checks, branch naming, and pull request requirements.
 
 ## Parallel Agent Workflow
 
