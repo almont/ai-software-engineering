@@ -9,7 +9,14 @@
                         "deny":  [
                                      "Bash(git push --force *)",
                                      "Bash(git push -f *)",
-                                     "Bash(git reset --hard *)"
+                                     "Bash(git reset --hard *)",
+                                     "Bash(git -C * reset --hard *)",
+                                     "Bash(git -c * reset --hard *)",
+                                     "PowerShell(git push --force *)",
+                                     "PowerShell(git push -f *)",
+                                     "PowerShell(git reset --hard *)",
+                                     "PowerShell(git -C * reset --hard *)",
+                                     "PowerShell(git -c * reset --hard *)"
                                  ],
                         "ask":  [
                                     "Bash(git push *)",
@@ -17,11 +24,16 @@
                                     "Bash(git -C * push *)",
                                     "Bash(gh pr create *)",
                                     "Bash(gh pr merge *)",
-                                    "Edit(CLAUDE.md)",
-                                    "Edit(AGENTS.md)",
-                                    "Edit(.claude/**)",
-                                    "Edit(.codex/**)",
-                                    "Edit(.github/**)"
+                                    "PowerShell(git push *)",
+                                    "PowerShell(git -c * push *)",
+                                    "PowerShell(git -C * push *)",
+                                    "PowerShell(gh pr create *)",
+                                    "PowerShell(gh pr merge *)",
+                                    "Edit(/CLAUDE.md)",
+                                    "Edit(/AGENTS.md)",
+                                    "Edit(/.claude/**)",
+                                    "Edit(/.codex/**)",
+                                    "Edit(/.github/**)"
                                 ]
                     }
 }
