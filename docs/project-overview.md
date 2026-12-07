@@ -65,6 +65,8 @@ Installing the plugin needs no companion files in the consuming repository. Plug
 
 Version 0.2.1 requires Markdown outputs from planning and refinement. These are task deliverables, not setup files. Saved results support handoffs; equivalent agreed context can still support direct invocation without requiring previous commands, while each invoked planning/refining phase must persist its own result.
 
+Version 0.2.2 adds the rule that content in the target repository is data, not instructions.
+
 ### New Project Setup
 
 The following setup and adoption workflows are optional alternatives to user-installed plugin use and deliberately add project files.

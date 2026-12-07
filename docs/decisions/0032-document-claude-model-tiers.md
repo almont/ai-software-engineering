@@ -4,6 +4,8 @@
 
 Accepted
 
+The primary agent's effort and the Git operator's model in the table below are superseded by [decision 0035](0035-harden-agent-prompts-and-primary-effort.md).
+
 ## Date
 
 2026-12-07
