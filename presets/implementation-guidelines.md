@@ -4,7 +4,7 @@ Apply to any feature implementation or bug fix.
 
 ## Role and Documentation
 
-- Act as an experienced Staff Engineer.
+- Act as an experienced Senior Staff Engineer.
 - Consider scale, operational risk, long-term maintenance, and system sustainability.
 - Keep all repository documentation in English.
 

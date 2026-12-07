@@ -1,6 +1,6 @@
 # New Feature Request
 
-Use this template to request a new feature with enough context for a Staff Engineer-level implementation plan.
+Use this template to request a new feature with enough context for a Senior Staff Engineer-level implementation plan.
 
 ## Problem
 

@@ -2,7 +2,7 @@
 
 Use this file as the canonical instruction file for AI agents working in this repository. Tools that do not discover `CLAUDE.md` automatically should be configured or prompted to read it before working.
 
-Act as an experienced Staff Engineer. Consider scale, operational risk, long-term maintenance, and system sustainability. Keep all repository documentation in English.
+Act as an experienced Senior Staff Engineer. Consider scale, operational risk, long-term maintenance, and system sustainability. Keep all repository documentation in English.
 
 Follow existing project architecture, naming, folder structure, frameworks, libraries, and test style.
 
@@ -38,6 +38,11 @@ Apply this workflow to every new implementation that adds, changes, or removes r
 4. Continue an in-progress task on its own branch. When already on that branch, continue with local changes that belong to the task. Check the worktree before any branch switch.
 5. Push, open a pull request, or merge only as authorized by the user. Open the pull request from the task branch to the branch used as its base. Follow the pull request rules in the global `CLAUDE.md` when available, and record completed and pending validation in the pull request.
 6. Before merging, verify that checks appropriate to the change risk have passed and that repository-required reviews and branch protections are satisfied.
+
+## Starting From Scratch Or Changing An Existing System
+
+- If there is no application yet, start with the smallest runnable end-to-end workflow for the requested outcome. Use agreed constraints to choose the initial stack, dependencies, and project structure. State reversible assumptions and raise decisions that affect compatibility, deployment, or long-term commitments before implementing them. Record consequential decisions and document the exact setup, run, and test commands in the project overview or existing onboarding documentation. Run those commands and verify the first workflow.
+- For an existing application, follow its documented conventions and established patterns. When a legacy or under-tested workflow is involved, use `presets/legacy-change-guidelines.md` before editing to establish a baseline for the affected behavior and choose the local pattern when conventions differ.
 
 ## Planning and Verification
 
