@@ -147,7 +147,7 @@ Start either client at the repository root. Claude Code reads `CLAUDE.md` direct
 | Docs writer | `project-docs`: Haiku, medium | Not configured (Claude Code only) |
 | Test writer | `project-test-writer`: Sonnet, medium | Not configured (Claude Code only) |
 
-The reasoning behind the Claude Code model and effort choices is recorded in [decision 0031](decisions/0031-document-claude-model-tiers.md).
+The reasoning behind the Claude Code model and effort choices is recorded in [decision 0032](decisions/0032-document-claude-model-tiers.md).
 
 The [shared workflow](../CLAUDE.md#parallel-agent-workflow) delegates at least one bounded assignment per task request and allows a second for independent work. Claude Code settings set the Agent tool's concurrency limit to two and disable nested delegation. Codex settings cap concurrent subagent threads at two, and its role instructions prevent nested delegation. The configured models are defaults. Claude aliases can resolve to different model versions and effort support can vary by provider. Use available equivalents if a model or effort is unavailable. See [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) and [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents).
 
