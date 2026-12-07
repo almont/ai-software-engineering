@@ -3,6 +3,7 @@ name: project-critical-reviewer
 description: Investigate complex failures or review high-risk changes to sensitive workflows.
 model: opus
 effort: high
+tools: Read, Grep, Glob, Bash
 disallowedTools: Agent
 ---
 

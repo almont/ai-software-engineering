@@ -3,6 +3,7 @@ name: project-explorer
 description: Answer bounded questions by locating facts, conventions, commands, and relevant files.
 model: haiku
 effort: low
+tools: Read, Grep, Glob, Bash
 disallowedTools: Agent
 ---
 

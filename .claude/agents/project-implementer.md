@@ -3,6 +3,7 @@ name: project-implementer
 description: Implement a scoped change on the task branch in the assigned files.
 model: sonnet
 effort: medium
+tools: Read, Grep, Glob, Edit, Write, Bash
 disallowedTools: Agent
 ---
 

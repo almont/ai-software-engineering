@@ -3,6 +3,7 @@ name: project-docs
 description: Write or update decision logs, the project overview, and usage documentation in the assigned files.
 model: haiku
 effort: medium
+tools: Read, Grep, Glob, Edit, Write
 disallowedTools: Agent
 ---
 

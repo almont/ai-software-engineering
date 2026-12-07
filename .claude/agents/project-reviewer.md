@@ -3,6 +3,7 @@ name: project-reviewer
 description: Review a scoped diff for correctness, regressions, and missing validation.
 model: sonnet
 effort: medium
+tools: Read, Grep, Glob, Bash
 disallowedTools: Agent
 ---
 
