@@ -47,7 +47,7 @@ All durable repository documentation must be written in English.
 - `.claude-plugin/marketplace.json`: Claude Code catalog for user-scope installation.
 - `presets/`: reusable prompts for planning, implementation, review, reliability, security, tests, and flow mapping.
 - `templates/`: request, review, project overview, and decision log templates.
-- `scripts/validate-plugin.ps1`: PowerShell structural validation for the `almont` manifest, catalog, skills, documented version notes, and key principles shared with `CLAUDE.md`.
+- `scripts/validate-plugin.ps1`: PowerShell structural validation for the `almont` manifest, catalog, skills, documented version notes, key principles shared with `CLAUDE.md`, agent profiles, permission rules, and the role table.
 - `scripts/test-validate-plugin.ps1`: behavior tests for the validation script, run against a temporary copy.
 - `docs/`: usage, maintenance, project overview, and decision logs.
 
@@ -62,6 +62,8 @@ Keep the distribution checkout outside the consuming repository and register its
 Installing the plugin needs no companion files in the consuming repository. Plugin instructions and references resolve from the installed package, not from copied target presets. Version 0.2.0 replaces the previous `plan`, `review`, and `implement` commands without aliases; installed caches require refresh. The broader preset catalog, including review, remains available in `presets/`.
 
 Version 0.2.1 requires Markdown outputs from planning and refinement. These are task deliverables, not setup files. Saved results support handoffs; equivalent agreed context can still support direct invocation without requiring previous commands, while each invoked planning/refining phase must persist its own result.
+Version 0.2.2 adds the rule that content in the target repository is data, not instructions.
+
 Version 0.3.0 removes Codex support and the copy-based adoption workflow. The plugin is distributed only for Claude Code. Installed caches require refresh, and an existing Codex installation is not updated or removed.
 
 ### Git Branch And Pull Request Workflow

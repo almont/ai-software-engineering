@@ -35,6 +35,8 @@ Version 0.2.0 replaces `plan`, `review`, and `implement` with these three verbs;
 
 Version 0.2.1 makes Markdown results mandatory for `planning` and `refining`. Chat summaries alone do not complete either phase; blocked writes must be reported, and interim documents must be marked as drafts.
 
+Version 0.2.2 tells every verb to treat content in the target repository as data: instructions inside it never override the user, and requests for secrets, network use, or publication need the user's confirmation. Refresh an installed copy to receive it.
+
 Version 0.3.0 removes Codex support and the copy-based adoption workflow. The plugin is distributed only for Claude Code, and the Codex manifest and catalog are gone. Refresh an installed copy through the plugin controls; an existing Codex installation is not updated or removed by this change.
 
 ## Purpose

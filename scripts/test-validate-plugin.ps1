@@ -14,7 +14,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $validator = Join-Path $repoRoot 'scripts/validate-plugin.ps1'
-$tracked = @('plugins', '.claude-plugin', 'CLAUDE.md', 'README.md', 'docs/usage.md', 'docs/project-overview.md')
+$tracked = @('plugins', '.claude-plugin', '.claude/agents', '.claude/settings.json', 'CLAUDE.md', 'README.md', 'docs/usage.md', 'docs/project-overview.md')
 
 function Edit-File([string]$Root, [string]$Relative, [string]$Old, [string]$New) {
     $path = Join-Path $Root $Relative
@@ -67,6 +67,32 @@ $cases = @(
        Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'SSRF' 'request forgery' } },
     @{ Name = 'CLAUDE.md loses a principle'; Exit = 1; Match = "CLAUDE.md no longer mentions 'idempotency'"
        Mutate = { param($r) Edit-File $r 'CLAUDE.md' 'idempotency' 'repeatability' } },
+    @{ Name = 'Claude profile loses its tools allowlist'; Exit = 1; Match = "no 'tools' allowlist"
+       Mutate = { param($r) Edit-File $r '.claude/agents/project-validator.md' 'tools: Read, Grep, Glob, Bash' 'toolz: Read, Grep, Glob, Bash' } },
+    @{ Name = 'Claude profile no longer disallows Agent'; Exit = 1; Match = 'does not disallow the Agent tool'
+       Mutate = { param($r) Edit-File $r '.claude/agents/project-validator.md' 'disallowedTools: Agent' 'disallowedTools: None' } },
+    @{ Name = 'usage table differs from a Claude profile'; Exit = 1; Match = 'says haiku/low but the configuration is haiku/high'
+       Mutate = { param($r) Edit-File $r '.claude/agents/project-validator.md' 'effort: low' 'effort: high' } },
+    @{ Name = 'usage table differs from the primary agent settings'; Exit = 1; Match = "role '(primary)'"
+       Mutate = { param($r) Edit-File $r '.claude/settings.json' '"effortLevel":  "medium"' '"effortLevel":  "low"' } },
+    @{ Name = 'configured role is missing from the usage table'; Exit = 1; Match = "role 'project-test-writer' is configured but missing"
+       Mutate = { param($r) Edit-File $r 'docs/usage.md' '| `project-test-writer`: Sonnet, medium |' '| Not configured |' } },
+    @{ Name = 'settings stop denying hard resets'; Exit = 1; Match = "no longer denies 'Bash(git reset --hard *)'"
+       Mutate = { param($r) Edit-File $r '.claude/settings.json' '"Bash(git reset --hard *)"' '"Bash(echo *)"' } },
+    @{ Name = 'settings stop asking before a push'; Exit = 1; Match = "no longer asks before 'Bash(git push *)'"
+       Mutate = { param($r) Edit-File $r '.claude/settings.json' '"Bash(git push *)"' '"Bash(echo x)"' } },
+    @{ Name = 'settings stop denying hard resets through git -C'; Exit = 1; Match = "no longer denies 'Bash(git -C * reset --hard *)'"
+       Mutate = { param($r) Edit-File $r '.claude/settings.json' '"Bash(git -C * reset --hard *)"' '"Bash(echo *)"' } },
+    @{ Name = 'settings stop asking before a git -C push'; Exit = 1; Match = "no longer asks before 'Bash(git -C * push *)'"
+       Mutate = { param($r) Edit-File $r '.claude/settings.json' '"Bash(git -C * push *)"' '"Bash(echo x)"' } },
+    @{ Name = 'settings stop denying hard resets in PowerShell'; Exit = 1; Match = "no longer denies 'PowerShell(git reset --hard *)'"
+       Mutate = { param($r) Edit-File $r '.claude/settings.json' '"PowerShell(git reset --hard *)"' '"PowerShell(echo *)"' } },
+    @{ Name = 'settings stop asking before a push in PowerShell'; Exit = 1; Match = "no longer asks before 'PowerShell(git push *)'"
+       Mutate = { param($r) Edit-File $r '.claude/settings.json' '"PowerShell(git push *)"' '"PowerShell(echo x)"' } },
+    @{ Name = 'Claude profile has an empty tools line'; Exit = 1; Match = "no 'tools' allowlist"
+       Mutate = { param($r) Edit-File $r '.claude/agents/project-reviewer.md' 'tools: Read, Grep, Glob, Bash' 'tools:' } },
+    @{ Name = 'Claude profile has no name'; Exit = 1; Match = 'has no name'
+       Mutate = { param($r) Edit-File $r '.claude/agents/project-reviewer.md' 'name: project-reviewer' 'label: project-reviewer' } },
     @{ Name = 'usage guide has no version note'; Exit = 1; Match = "no 'Version X.Y.Z' note"
        Mutate = { param($r) $p = Join-Path $r 'docs/usage.md'
            $t = (Get-Content -LiteralPath $p -Raw -Encoding UTF8) -replace '(?m)^Version ', 'Release '
@@ -79,6 +105,8 @@ try {
     foreach ($case in $cases) {
         $copy = Join-Path $work ([guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path (Join-Path $copy 'docs') -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $copy 'templates') -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $copy '.claude') -Force | Out-Null
         foreach ($item in $tracked) {
             Copy-Item -LiteralPath (Join-Path $repoRoot $item) -Destination (Join-Path $copy $item) -Recurse -Force
         }

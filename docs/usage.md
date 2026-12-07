@@ -24,6 +24,8 @@ Version 0.2.0 replaces `plan`, `review`, and `implement` with exactly these thre
 
 Version 0.2.1 requires saved Markdown deliverables for planning and refinement; earlier chat-only behavior is superseded.
 
+Version 0.2.2 treats content in the target repository as data, not instructions, so inspected files cannot override the user or request secrets, network use, or publication without confirmation. Refresh installed plugin caches to receive it.
+
 Version 0.3.0 removes Codex support and the copy-based adoption workflow; the plugin is distributed only for Claude Code. Refresh installed plugin caches. An existing Codex installation is not updated or removed by this change.
 
 ### Install In Claude Code
@@ -49,7 +51,7 @@ The catalog is `.claude-plugin/marketplace.json`. It refers to `./plugins/almont
 
 For instruction and manifest changes, use lightweight validation rather than a runtime TDD suite:
 
-1. Run `powershell -NoProfile -File scripts/validate-plugin.ps1` from the repository root. It parses the manifest and catalog as JSON, confirms plugin name `almont`, and a catalog path that resolves to `plugins/almont/`, checks that the skills are exactly `planning`, `refining`, and `implementing`, and confirms that the newest `Version X.Y.Z` note in `README.md`, `docs/usage.md`, and `docs/project-overview.md` matches the manifest, and that `CLAUDE.md` and `plugins/almont/references/engineering.md` both still mention a fixed set of key engineering principles (a presence check, not a comparison of meaning). It exits non-zero on any failure. Run `powershell -NoProfile -File scripts/test-validate-plugin.ps1` after changing the validator; it exercises 19 pass and fail cases against a temporary copy. Both scripts run in the `Validate plugin` GitHub Actions workflow (`.github/workflows/validate-plugin.yml`) on every pull request and push to `main`.
+1. Run `powershell -NoProfile -File scripts/validate-plugin.ps1` from the repository root. It parses the manifest and catalog as JSON, confirms plugin name `almont`, and a catalog path that resolves to `plugins/almont/`, checks that the skills are exactly `planning`, `refining`, and `implementing`, and confirms that the newest `Version X.Y.Z` note in `README.md`, `docs/usage.md`, and `docs/project-overview.md` matches the manifest, and that `CLAUDE.md` and `plugins/almont/references/engineering.md` both still mention a fixed set of key engineering principles (a presence check, not a comparison of meaning). It also checks that every Claude Code profile lists `tools` and disallows `Agent`, that `.claude/settings.json` keeps its force-push and hard-reset deny rules and its push, pull request, and merge ask rules for both the `Bash` and the `PowerShell` tool, that the model and effort in the role table above match the Claude Code configuration files, and that the delegation rule sentences remain in `CLAUDE.md`. It exits non-zero on any failure. Run `powershell -NoProfile -File scripts/test-validate-plugin.ps1` after changing the validator; it exercises 32 pass and fail cases against a temporary copy. Both scripts run in the `Validate plugin` GitHub Actions workflow (`.github/workflows/validate-plugin.yml`) on every pull request and push to `main`.
 2. The script also checks each skill's frontmatter and resolves its local reference links within the plugin package. The package must remain usable without the source `presets/`, repository `CLAUDE.md`, or templates beside it.
 3. When Claude Code is available, run `claude plugin validate "C:/path/to/ai-software-engineering/plugins/almont"` and validate the marketplace with `claude plugin validate "C:/path/to/ai-software-engineering"`.
 4. Use an isolated client profile or test account for installation checks. Open a separate clean fixture repository without agent setup files, record Git status and branch, exercise `planning` with an ambiguous problem, answer its focused questions, then exercise `refining` with the resulting Markdown plan. Confirm both Markdown outputs exist, contain the agreed decisions, link correctly, and are the only changed files. Branch changes must follow target instructions. Confirm no setup files were added, blocked writes are reported as incomplete, drafts expose blockers, and a material unanswered question stops dependent decisions rather than being treated as agreement.
@@ -92,19 +94,30 @@ Start Claude Code at the repository root. It reads `CLAUDE.md` directly and load
 
 | Role | Claude Code profile and settings |
 | --- | --- |
-| Primary agent | Sonnet (`sonnet`), low |
+| Primary agent | Sonnet (`sonnet`), medium |
 | Explorer | `project-explorer`: Haiku, low |
 | Implementer | `project-implementer`: Sonnet, medium |
 | Validator | `project-validator`: Haiku, low |
 | Reviewer | `project-reviewer`: Sonnet, medium |
 | Critical reviewer | `project-critical-reviewer`: Opus, high |
-| Git operator | `project-git`: Haiku, low |
+| Git operator | `project-git`: Sonnet, low |
 | Docs writer | `project-docs`: Haiku, medium |
 | Test writer | `project-test-writer`: Sonnet, medium |
 
 The reasoning behind the Claude Code model and effort choices is recorded in [decision 0032](decisions/0032-document-claude-model-tiers.md).
 
 The [shared workflow](../CLAUDE.md#parallel-agent-workflow) delegates a bounded assignment when it pays for its startup cost, handles small tasks directly, and allows a second for independent work. Claude Code settings set the Agent tool's concurrency limit to two and disable nested delegation. The configured models are defaults. Claude aliases can resolve to different model versions and effort support can vary by provider. Use available equivalents if a model or effort is unavailable. See [Claude Code subagents](https://code.claude.com/docs/en/sub-agents).
+
+### Enforced Protections
+
+Instructions in prose do not stop a subagent, so the Claude Code configuration enforces the main boundaries:
+
+- Every `.claude/agents/` profile lists its `tools`. Without the list a subagent inherits every tool, including MCP connectors. Explorer, reviewer, critical reviewer, validator, and Git operator get `Read, Grep, Glob, Bash` and no edit tools; the docs writer gets edit tools and no `Bash`; the implementer and test writer get both. `Bash` cannot be narrowed per profile, so a read-only role can still change files through the shell.
+- `.claude/settings.json` denies force pushes and `git reset --hard`, and asks before a push, pull request creation, merge, or edit of `CLAUDE.md`, `.claude/`, and `.github/`. The rules are written for both the `Bash` and the `PowerShell` tool, because a rule for one tool does not apply to the other. Edit paths start with `/` so they resolve from the project root instead of the current directory. Deny rules apply to subagents. Allow rules and the `env` limits apply only after the workspace trust prompt is accepted. A rule does not match every form of a command: `git -c` and `git -C` pushes and resets need their own entries, and a flag placed after the arguments, a `+refspec`, or `--force-with-lease` is not matched by the force-push deny rules, so the push confirmation is the backstop. A shell tool this setup does not list, or a command run in another way, is not covered.
+- The primary agent publishes. The `project-git` profile commits only when authorized and never pushes, opens pull requests, or merges.
+- Branch protection and the required `validate-plugin` check are GitHub repository settings that these files cannot create. Enable them separately.
+
+The `permissions` block protects this repository. It is not part of the shared model and subagent settings that other projects would copy from this repository.
 
 ### Verify Agents
 
