@@ -14,7 +14,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $validator = Join-Path $repoRoot 'scripts/validate-plugin.ps1'
-$tracked = @('plugins', '.claude-plugin', '.agents', 'CLAUDE.md', 'README.md', 'docs/usage.md', 'docs/project-overview.md')
+$tracked = @('plugins', '.claude-plugin', 'CLAUDE.md', 'README.md', 'docs/usage.md', 'docs/project-overview.md')
 
 function Edit-File([string]$Root, [string]$Relative, [string]$Old, [string]$New) {
     $path = Join-Path $Root $Relative
@@ -31,24 +31,16 @@ function Add-ToSkill([string]$Root, [string]$Skill, [string]$Line) {
 
 $cases = @(
     @{ Name = 'unchanged tree passes'; Exit = 0; Match = 'validation passed'; Mutate = { param($r) } },
-    @{ Name = 'Claude manifest version differs'; Exit = 1; Match = 'Manifest versions differ'
+    @{ Name = 'Claude manifest version differs from documented notes'; Exit = 1; Match = 'newest version note'
        Mutate = { param($r) Edit-File $r 'plugins/almont/.claude-plugin/plugin.json' '"version": "' '"version": "9.' } },
     @{ Name = 'Claude manifest name wrong'; Exit = 1; Match = 'Claude manifest name'
        Mutate = { param($r) Edit-File $r 'plugins/almont/.claude-plugin/plugin.json' '"name": "almont"' '"name": "other"' } },
-    @{ Name = 'Codex manifest name wrong'; Exit = 1; Match = 'Codex manifest name'
-       Mutate = { param($r) Edit-File $r 'plugins/almont/.codex-plugin/plugin.json' '"name": "almont"' '"name": "other"' } },
-    @{ Name = 'Codex manifest version differs'; Exit = 1; Match = 'Manifest versions differ'
-       Mutate = { param($r) Edit-File $r 'plugins/almont/.codex-plugin/plugin.json' '"version": "' '"version": "9.' } },
     @{ Name = 'Claude catalog invalid JSON'; Exit = 1; Match = 'Invalid JSON'
        Mutate = { param($r) Edit-File $r '.claude-plugin/marketplace.json' '"plugins": [' '"plugins": [,' } },
-    @{ Name = 'Codex catalog invalid JSON'; Exit = 1; Match = 'Invalid JSON'
-       Mutate = { param($r) Edit-File $r '.agents/plugins/marketplace.json' '"plugins": [' '"plugins": [,' } },
     @{ Name = 'Claude catalog points elsewhere'; Exit = 1; Match = 'Claude catalog source'
        Mutate = { param($r) Edit-File $r '.claude-plugin/marketplace.json' './plugins/almont' './plugins/other' } },
-    @{ Name = 'Codex catalog points elsewhere'; Exit = 1; Match = 'Codex catalog source'
-       Mutate = { param($r) Edit-File $r '.agents/plugins/marketplace.json' './plugins/almont' './plugins/other' } },
-    @{ Name = 'Codex catalog lists another plugin'; Exit = 1; Match = "exactly one 'almont'"
-       Mutate = { param($r) Edit-File $r '.agents/plugins/marketplace.json' '      "name": "almont",' '      "name": "other",' } },
+    @{ Name = 'Claude catalog lists another plugin'; Exit = 1; Match = "exactly one 'almont'"
+       Mutate = { param($r) Edit-File $r '.claude-plugin/marketplace.json' '      "name": "almont",' '      "name": "other",' } },
     @{ Name = 'skill removed'; Exit = 1; Match = 'Skills are'
        Mutate = { param($r) Remove-Item -Recurse -Force (Join-Path $r 'plugins/almont/skills/planning') } },
     @{ Name = 'extra skill added'; Exit = 1; Match = 'Skills are'

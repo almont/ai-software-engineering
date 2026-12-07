@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-Validates the structure of the almont plugin package and its marketplace catalogs.
+Validates the structure of the almont plugin package and its marketplace catalog.
 
 .DESCRIPTION
 Covers the structural checks from docs/usage.md "Validate Plugin Changes" (items 1 and 2):
-manifests and catalogs parse as JSON, names and versions align, catalog paths resolve to
+the manifest and catalog parse as JSON, the name matches, the catalog path resolves to
 the plugin package, the skill set is exactly planning/refining/implementing, each skill has
 valid frontmatter, and local links stay inside the package.
 
@@ -46,25 +46,17 @@ function Test-InsideDirectory([string]$Path, [string]$Directory) {
 $RepoRoot = [System.IO.Path]::GetFullPath($RepoRoot)
 $pluginDir = Join-Path $RepoRoot "plugins/$PluginName"
 
-# 1. Plugin manifests: name and version alignment.
+# 1. Plugin manifest: name and version.
 $claudeManifest = Read-Json (Join-Path $pluginDir '.claude-plugin/plugin.json')
-$codexManifest = Read-Json (Join-Path $pluginDir '.codex-plugin/plugin.json')
-foreach ($entry in @(@('Claude', $claudeManifest), @('Codex', $codexManifest))) {
-    $manifest = $entry[1]
-    if ($null -eq $manifest) { continue }
-    if ($manifest.name -ne $PluginName) { Add-Failure "$($entry[0]) manifest name is '$($manifest.name)', expected '$PluginName'." }
-    if ([string]::IsNullOrWhiteSpace($manifest.version)) { Add-Failure "$($entry[0]) manifest has no version." }
-}
-if ($claudeManifest -and $codexManifest -and $claudeManifest.version -ne $codexManifest.version) {
-    Add-Failure "Manifest versions differ: Claude '$($claudeManifest.version)' vs Codex '$($codexManifest.version)'."
+if ($claudeManifest) {
+    if ($claudeManifest.name -ne $PluginName) { Add-Failure "Claude manifest name is '$($claudeManifest.name)', expected '$PluginName'." }
+    if ([string]::IsNullOrWhiteSpace($claudeManifest.version)) { Add-Failure "Claude manifest has no version." }
 }
 
-# 2. Catalogs: plugin entry named almont, source resolving to the plugin package.
+# 2. Catalog: plugin entry named almont, source resolving to the plugin package.
 $claudeCatalog = Read-Json (Join-Path $RepoRoot '.claude-plugin/marketplace.json')
-$codexCatalog = Read-Json (Join-Path $RepoRoot '.agents/plugins/marketplace.json')
 $catalogs = @(
-    @{ Label = 'Claude catalog'; Data = $claudeCatalog; Source = { param($p) $p.source } },
-    @{ Label = 'Codex catalog'; Data = $codexCatalog; Source = { param($p) $p.source.path } }
+    @{ Label = 'Claude catalog'; Data = $claudeCatalog; Source = { param($p) $p.source } }
 )
 foreach ($catalog in $catalogs) {
     if ($null -eq $catalog.Data) { continue }
@@ -149,7 +141,7 @@ if ($claudeManifest -and $claudeManifest.version) {
         } else {
             $newest = ($noted | Sort-Object -Descending | Select-Object -First 1).ToString()
             if ($newest -ne $claudeManifest.version) {
-                Add-Failure "$doc newest version note is $newest, but the manifests are $($claudeManifest.version)."
+                Add-Failure "$doc newest version note is $newest, but the manifest is $($claudeManifest.version)."
             }
         }
     }
