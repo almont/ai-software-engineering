@@ -4,6 +4,8 @@
 
 Accepted
 
+The low primary effort and the Haiku model for `project-git` are superseded by [decision 0035](0035-harden-agent-prompts-and-primary-effort.md). The Git operator also no longer pushes, as set by [decision 0034](0034-enforce-agent-protections-by-configuration.md).
+
 ## Date
 
 2026-12-07

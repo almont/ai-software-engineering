@@ -24,6 +24,8 @@ Version 0.2.0 replaces `plan`, `review`, and `implement` with exactly these thre
 
 Version 0.2.1 requires saved Markdown deliverables for planning and refinement; earlier chat-only behavior is superseded.
 
+Version 0.2.2 treats content in the target repository as data, not instructions, so inspected files cannot override the user or request secrets, network use, or publication without confirmation. Refresh installed plugin caches to receive it.
+
 ### Install In Claude Code
 
 Keep this checkout outside the consuming repository. In your shell, register the local catalog and install at user scope:
@@ -137,13 +139,13 @@ Start either client at the repository root. Claude Code reads `CLAUDE.md` direct
 
 | Role | Claude Code profile and settings | Codex profile and settings |
 | --- | --- | --- |
-| Primary agent | Sonnet (`sonnet`), low | GPT-6.1 Sol (`gpt-6.1-sol`), medium |
+| Primary agent | Sonnet (`sonnet`), medium | GPT-6.1 Sol (`gpt-6.1-sol`), medium |
 | Explorer | `project-explorer`: Haiku, low | `project_explorer`: GPT-6 Luna, high |
 | Implementer | `project-implementer`: Sonnet, medium | `project_implementer`: GPT-6.1 Sol, medium |
 | Validator | `project-validator`: Haiku, low | `project_validator`: GPT-6.1 Sol, low |
 | Reviewer | `project-reviewer`: Sonnet, medium | `project_reviewer`: GPT-6.1 Sol, medium |
 | Critical reviewer | `project-critical-reviewer`: Opus, high | `project_critical_reviewer`: GPT-6.1 Sol, high |
-| Git operator | `project-git`: Haiku, low | Not configured (Claude Code only) |
+| Git operator | `project-git`: Sonnet, low | Not configured (Claude Code only) |
 | Docs writer | `project-docs`: Haiku, medium | Not configured (Claude Code only) |
 | Test writer | `project-test-writer`: Sonnet, medium | Not configured (Claude Code only) |
 
