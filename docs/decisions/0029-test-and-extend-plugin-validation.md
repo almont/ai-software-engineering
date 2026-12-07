@@ -20,7 +20,7 @@ Decisions [0027](0027-add-plugin-structure-validation-script.md) and [0028](0028
 
 ## Consequences
 
-Validator regressions are caught in CI, and a version bump now fails until all three documents carry a matching note. The version check relies on the convention that release notes start a line with `Version X.Y.Z`; a different phrasing would report a missing note rather than pass silently. Links inside code fences are still resolved, which is an accepted false-positive risk. The tests spawn one PowerShell process per case, which adds about a minute to the workflow.
+Validator regressions are caught in CI, and a version bump now fails until all three documents carry a matching note. The version check relies on the convention that release notes start a line with `Version X.Y.Z`; a different phrasing would report a missing note rather than pass silently. Links inside code fences are still resolved, which is an accepted false-positive risk. The tests spawn one PowerShell process per case; the whole workflow job, validator and tests together, took 30 seconds on its first run.
 
 ## Follow-Up
 

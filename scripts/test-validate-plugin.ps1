@@ -68,7 +68,9 @@ $cases = @(
     @{ Name = 'valid link with title passes'; Exit = 0; Match = 'validation passed'
        Mutate = { param($r) Add-ToSkill $r 'planning' '[x](../../references/engineering.md "Title")' } },
     @{ Name = 'README version note is stale'; Exit = 1; Match = 'README.md newest version note'
-       Mutate = { param($r) Edit-File $r 'README.md' 'Version 0.2.1' 'Version 0.2.0' } },
+       Mutate = { param($r)
+           $current = (Get-Content -LiteralPath (Join-Path $r 'plugins/almont/.claude-plugin/plugin.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version
+           Edit-File $r 'README.md' "Version $current" 'Version 0.0.1' } },
     @{ Name = 'usage guide has no version note'; Exit = 1; Match = "no 'Version X.Y.Z' note"
        Mutate = { param($r) $p = Join-Path $r 'docs/usage.md'
            $t = (Get-Content -LiteralPath $p -Raw -Encoding UTF8) -replace '(?m)^Version ', 'Release '
@@ -85,8 +87,11 @@ try {
             Copy-Item -LiteralPath (Join-Path $repoRoot $item) -Destination (Join-Path $copy $item) -Recurse -Force
         }
         & $case.Mutate $copy
+        # Windows PowerShell 5.1 turns redirected native stderr into errors; keep them from aborting the run.
+        $ErrorActionPreference = 'Continue'
         $output = (& powershell.exe -NoProfile -File $validator -RepoRoot $copy 2>&1 | Out-String)
         $code = $LASTEXITCODE
+        $ErrorActionPreference = 'Stop'
         if ($code -eq $case.Exit -and $output -match [regex]::Escape($case.Match)) {
             Write-Host "PASS  $($case.Name)"
         } else {
