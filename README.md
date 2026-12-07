@@ -119,14 +119,20 @@ Then inspect the source presets repository:
 - Inspect the source and target `.claude/` and `.codex/` settings, agent profiles, and Codex `AGENTS.md` for the clients the target team uses.
 - Inventory every path under `presets/` and `templates/`, including hidden assets and subdirectories. Keep the full inventory in scope.
 
-Apply the presets conservatively:
+Copy and verify the assets before activating their instructions:
 
 - Copy missing paths from `presets/` and `templates/` recursively to the same relative paths in the target repository. Preserve existing entries with identical content.
 - If a target path has different content or an incompatible entry type, preserve the target entry, record the source path and the conflicting target path, and leave it for reconciliation. Continue copying unaffected assets. A blocked parent path also blocks its descendants.
 - Do not simplify, deduplicate, reorganize, or remove files from `presets/` or `templates/` during adoption unless I explicitly approve the removal.
+- Compare the source inventory with the target by relative path, entry type, and file content. Treat the asset copy as complete only when every source entry has a matching target entry. Report unresolved collisions and missing entries as incomplete.
+
+Activate the verified instructions:
+
+- Check each repo-relative preset or template reference introduced by the source instructions, including dependencies of the presets those rules activate. Activate the rule only when the referenced assets match the source or have been explicitly reconciled for that rule. A file's presence alone is insufficient when it differs from the source.
+- Keep incoming rules that depend on missing or unreconciled assets out of active instructions. Record their source sections, blocked paths, and the reconciliation needed in the adoption report so they can be enabled later. Keep existing target instructions intact and flag any references in them that need review.
 - For Claude Code, merge the shared model and subagent settings and adopt the `.claude/agents/` profiles. For Codex, add the entry point to `AGENTS.md`, merge the shared model and subagent settings, and adopt the `.codex/agents/` profiles. Apply both when requested. Preserve current permission settings and keep any conflicts pending for reconciliation.
-- If `CLAUDE.md` is missing, create it from `templates/new-project-CLAUDE.md` and adapt it to the target project.
-- If `CLAUDE.md` already exists, merge source guidance into it without replacing or filtering project-specific content.
+- If `CLAUDE.md` is missing, create it from `templates/new-project-CLAUDE.md` and adapt its active guidance to the verified assets and the target project.
+- If `CLAUDE.md` already exists, merge verified source guidance into it and preserve project-specific content.
 - Preserve existing architecture notes, business rules, commands, testing guidance, deployment notes, ownership boundaries, and team conventions.
 - If other instruction files exist, read them completely and preserve their operational instructions, conventions, commands, architecture notes, testing guidance, restrictions, and warnings.
 - Other instruction files may be merged into `CLAUDE.md`, but merging must not become selective copying, summarizing, or filtering based on what looks necessary.
@@ -154,8 +160,6 @@ Before editing, report:
 5. How you will merge duplicate or overlapping guidance.
 6. Any risks or decisions that need approval.
 
-After copying, compare the source inventory with the target by relative path, entry type, and file content. Treat the asset copy as complete only when every source entry has a matching target entry. Report unresolved collisions or other missing entries as incomplete.
-
 After editing, report:
 
 1. Files changed.
@@ -164,7 +168,7 @@ After editing, report:
 4. What was intentionally left out.
 5. Conflicts or trade-offs resolved.
 6. Which source paths were copied, which were already identical, and which remain pending. For each collision, identify the preserved target path and the decision needed to reconcile it.
-7. Confirmation that instruction content was preserved or merged without relevance filtering.
+7. Which instructions were preserved, activated, or deferred. Include the blocked path and source section for each deferred rule.
 8. Validation performed, including the verified asset copy status, client discovery, and unresolved profile or settings conflicts.
 ```
 
