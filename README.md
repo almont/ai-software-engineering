@@ -158,6 +158,10 @@ After editing, report:
 8. Validation performed.
 ```
 
+## Git Branch and Pull Request Workflow
+
+Start new implementations on a dedicated task branch from freshly fetched remote main, or the remote default branch when main is absent. See [the canonical workflow](CLAUDE.md#git-branch-and-pull-request-workflow) for worktree checks, branch naming, and pull request requirements.
+
 ## How To Plan A New Feature
 
 1. Start with `templates/new-feature-request.md` to capture the problem, desired outcome, scope, constraints, acceptance criteria, trade-offs, tests, and rollout expectations.

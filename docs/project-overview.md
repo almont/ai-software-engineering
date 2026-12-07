@@ -56,6 +56,10 @@ Use `templates/project-overview.md` to create an onboarding-first `docs/project-
 
 The README includes an agent-driven adoption prompt for applying these presets to an existing local repository. The prompt tells agents to inspect the target repository first, copy `presets/` and `templates/` completely, preserve legacy project knowledge, merge instruction files into `CLAUDE.md` without relevance filtering, merge duplicate guidance conservatively, and avoid blind overwrites.
 
+### Git Branch And Pull Request Workflow
+
+New implementations start on a dedicated branch from a verified remote base. The [canonical workflow](../CLAUDE.md#git-branch-and-pull-request-workflow) covers dirty worktrees, task branch naming, publication authorization, pull request targets, and merge checks. The project template carries the same rules into target repositories.
+
 ### New Feature Planning
 
 Use `templates/new-feature-request.md` to capture the feature request. Use `presets/new-feature-planning.md` to have an agent produce a Staff Engineer-level plan before implementation. Move to `presets/implementation-guidelines.md` only after scope, trade-offs, tests, security, reliability, observability, rollout, and rollback have been reviewed.

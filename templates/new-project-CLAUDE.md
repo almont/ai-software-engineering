@@ -20,6 +20,19 @@ Use SOLID to evaluate the code you are already changing, not to justify broad re
 
 Use DRY to protect shared business rules, invariants, calculations, validation, policies, and workflows from drifting. Do not extract duplication just because code looks similar. Similar-looking code can represent different concepts that should evolve independently. Extract duplication when the duplicated logic represents the same business concept or rule, a change would otherwise need to be made in multiple places, the abstraction has a clear name in the project's business language, and the extraction makes the code easier to read, test, or change. Prefer explicit, readable code over clever reuse.
 
+## Git Branch and Pull Request Workflow
+
+Apply this workflow to every new implementation that adds, changes, or removes repository files, including documentation and configuration. Planning and read-only reviews can stay on the current branch.
+
+1. Before switching branches, run `git -C <repo> status --porcelain`. If there are local changes, stop and report them before switching. When authorized, use a separate worktree to start the new task while preserving the original worktree.
+2. For a new task, run `git -C <repo> fetch origin main` and verify that `origin/main` points to the fetched revision. Stop and report fetch or verification failures. If the remote confirms that `main` is absent, use its default branch for both the base and the pull request, fetch and verify it, and tell the user which branch you selected.
+3. Create a dedicated branch with `git -C <repo> switch -c <type>/<slug> origin/main`, substituting the verified remote base when using the default branch. Make changes only on the task branch. Match the type to the primary commit type for the task: `feat`, `fix`, `chore`, `refactor`, `docs`, or `test`. Use a short English slug in kebab-case and leave issue IDs out of the branch name. Example: `feat/filter-by-supplier`. Confirm that an existing branch belongs to the task before reusing it.
+4. Continue an in-progress task on its own branch. When already on that branch, continue with local changes that belong to the task. Check the worktree before any branch switch.
+5. Push, open a pull request, or merge only as authorized by the user. Open the pull request from the task branch to the branch used as its base. Follow the pull request rules in the global `CLAUDE.md` when available, and record completed and pending validation in the pull request.
+6. Before merging, verify that checks appropriate to the change risk have passed and that repository-required reviews and branch protections are satisfied.
+
+## Planning and Verification
+
 Before implementing, inspect the current structure, existing patterns, architecture, naming conventions, folder organization, frameworks, libraries, and test style. Read `docs/project-overview.md` when present to understand the current project shape and decision history. If it is missing, inspect the project and suggest creating one before or alongside meaningful implementation work. Follow the existing pattern unless there is a clear reason to propose a change. Explain the problem, files expected to change, strategy, tests, and risks.
 
 For multi-step work, define verifiable success criteria and a brief plan with a check for each step. Iterate until the checks pass or the blocker is clearly explained.
