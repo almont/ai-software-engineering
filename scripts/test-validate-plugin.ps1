@@ -14,7 +14,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $validator = Join-Path $repoRoot 'scripts/validate-plugin.ps1'
-$tracked = @('plugins', '.claude-plugin', '.agents', 'CLAUDE.md', 'README.md', 'docs/usage.md', 'docs/project-overview.md')
+$tracked = @('plugins', '.claude-plugin', '.agents', '.claude', '.codex', 'CLAUDE.md', 'AGENTS.md', 'README.md', 'docs/usage.md', 'docs/project-overview.md', 'templates/new-project-CLAUDE.md')
 
 function Edit-File([string]$Root, [string]$Relative, [string]$Old, [string]$New) {
     $path = Join-Path $Root $Relative
@@ -75,6 +75,26 @@ $cases = @(
        Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'SSRF' 'request forgery' } },
     @{ Name = 'CLAUDE.md loses a principle'; Exit = 1; Match = "CLAUDE.md no longer mentions 'idempotency'"
        Mutate = { param($r) Edit-File $r 'CLAUDE.md' 'idempotency' 'repeatability' } },
+    @{ Name = 'Claude profile loses its tools allowlist'; Exit = 1; Match = "no 'tools' allowlist"
+       Mutate = { param($r) Edit-File $r '.claude/agents/project-validator.md' 'tools: Read, Grep, Glob, Bash' 'toolz: Read, Grep, Glob, Bash' } },
+    @{ Name = 'Claude profile no longer disallows Agent'; Exit = 1; Match = 'does not disallow the Agent tool'
+       Mutate = { param($r) Edit-File $r '.claude/agents/project-validator.md' 'disallowedTools: Agent' 'disallowedTools: None' } },
+    @{ Name = 'usage table differs from a Claude profile'; Exit = 1; Match = 'says haiku/low but the configuration is haiku/high'
+       Mutate = { param($r) Edit-File $r '.claude/agents/project-validator.md' 'effort: low' 'effort: high' } },
+    @{ Name = 'usage table differs from a Codex profile'; Exit = 1; Match = "Codex role 'project_explorer'"
+       Mutate = { param($r) Edit-File $r '.codex/agents/project-explorer.toml' 'model_reasoning_effort = "high"' 'model_reasoning_effort = "low"' } },
+    @{ Name = 'usage table differs from the primary agent settings'; Exit = 1; Match = "role '(primary)'"
+       Mutate = { param($r) Edit-File $r '.claude/settings.json' '"effortLevel":  "medium"' '"effortLevel":  "low"' } },
+    @{ Name = 'configured role is missing from the usage table'; Exit = 1; Match = "role 'project-test-writer' is configured but missing"
+       Mutate = { param($r) Edit-File $r 'docs/usage.md' '| `project-test-writer`: Sonnet, medium |' '| Not configured |' } },
+    @{ Name = 'settings stop denying hard resets'; Exit = 1; Match = "no longer denies 'Bash(git reset --hard *)'"
+       Mutate = { param($r) Edit-File $r '.claude/settings.json' '"Bash(git reset --hard *)"' '"Bash(echo *)"' } },
+    @{ Name = 'settings stop asking before a push'; Exit = 1; Match = "no longer asks before 'Bash(git push *)'"
+       Mutate = { param($r) Edit-File $r '.claude/settings.json' '"Bash(git push *)"' '"Bash(echo x)"' } },
+    @{ Name = 'template loses a delegation sentence'; Exit = 1; Match = 'templates/new-project-CLAUDE.md no longer contains'
+       Mutate = { param($r) Edit-File $r 'templates/new-project-CLAUDE.md' 'pays for its startup cost' 'pays off' } },
+    @{ Name = 'AGENTS.md loses the high-risk sentence'; Exit = 1; Match = 'AGENTS.md no longer contains'
+       Mutate = { param($r) Edit-File $r 'AGENTS.md' 'High-risk changes always get an independent review' 'Review as needed' } },
     @{ Name = 'usage guide has no version note'; Exit = 1; Match = "no 'Version X.Y.Z' note"
        Mutate = { param($r) $p = Join-Path $r 'docs/usage.md'
            $t = (Get-Content -LiteralPath $p -Raw -Encoding UTF8) -replace '(?m)^Version ', 'Release '
@@ -87,6 +107,7 @@ try {
     foreach ($case in $cases) {
         $copy = Join-Path $work ([guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path (Join-Path $copy 'docs') -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $copy 'templates') -Force | Out-Null
         foreach ($item in $tracked) {
             Copy-Item -LiteralPath (Join-Path $repoRoot $item) -Destination (Join-Path $copy $item) -Recurse -Force
         }

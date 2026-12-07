@@ -185,6 +185,126 @@ foreach ($source in $principleSources) {
     }
 }
 
+# 6. Agent configuration: profiles, permission rules, the usage guide table, and the shared
+# delegation rule must agree. This catches drift and a silently removed protection.
+function Get-MatchValue([string]$Text, [string]$Pattern) {
+    $m = [regex]::Match($Text, $Pattern)
+    if ($m.Success) { return $m.Groups[1].Value } else { return $null }
+}
+
+$settingsPath = Join-Path $RepoRoot '.claude/settings.json'
+$settings = Read-Json $settingsPath
+if ($settings) {
+    $deny = @($settings.permissions.deny)
+    $ask = @($settings.permissions.ask)
+    foreach ($rule in @('Bash(git push --force *)', 'Bash(git push -f *)', 'Bash(git reset --hard *)')) {
+        if ($deny -notcontains $rule) { Add-Failure ".claude/settings.json no longer denies '$rule'." }
+    }
+    foreach ($rule in @('Bash(git push *)', 'Bash(gh pr merge *)')) {
+        if ($ask -notcontains $rule) { Add-Failure ".claude/settings.json no longer asks before '$rule'." }
+    }
+}
+
+$claudeProfiles = @{}
+$claudeAgentsDir = Join-Path $RepoRoot '.claude/agents'
+if (Test-Path -LiteralPath $claudeAgentsDir -PathType Container) {
+    foreach ($file in Get-ChildItem -LiteralPath $claudeAgentsDir -Filter '*.md') {
+        $profileText = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
+        $front = [regex]::Match($profileText, '(?s)\A---\r?\n(.*?)\r?\n---')
+        if (-not $front.Success) { Add-Failure "Claude profile $($file.Name) has no frontmatter."; continue }
+        $frontText = $front.Groups[1].Value
+        $profileName = Get-MatchValue $frontText '(?m)^name:\s*(\S+)\s*$'
+        if (-not (Get-MatchValue $frontText '(?m)^tools:\s*(\S.*)$')) { Add-Failure "Claude profile $($file.Name) has no 'tools' allowlist." }
+        if ((Get-MatchValue $frontText '(?m)^disallowedTools:\s*(.*)$') -notmatch '\bAgent\b') { Add-Failure "Claude profile $($file.Name) does not disallow the Agent tool." }
+        $claudeProfiles[$profileName] = @{
+            Model = Get-MatchValue $frontText '(?m)^model:\s*(\S+)\s*$'
+            Effort = Get-MatchValue $frontText '(?m)^effort:\s*(\S+)\s*$'
+        }
+    }
+} else {
+    Add-Failure "Missing directory: .claude/agents"
+}
+
+$codexProfiles = @{}
+$codexAgentsDir = Join-Path $RepoRoot '.codex/agents'
+if (Test-Path -LiteralPath $codexAgentsDir -PathType Container) {
+    foreach ($file in Get-ChildItem -LiteralPath $codexAgentsDir -Filter '*.toml') {
+        $tomlText = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
+        $codexProfiles[(Get-MatchValue $tomlText '(?m)^name\s*=\s*"([^"]+)"')] = @{
+            Model = Get-MatchValue $tomlText '(?m)^model\s*=\s*"([^"]+)"'
+            Effort = Get-MatchValue $tomlText '(?m)^model_reasoning_effort\s*=\s*"([^"]+)"'
+        }
+    }
+} else {
+    Add-Failure "Missing directory: .codex/agents"
+}
+$codexConfigPath = Join-Path $RepoRoot '.codex/config.toml'
+$codexConfigText = if (Test-Path -LiteralPath $codexConfigPath) { Get-Content -LiteralPath $codexConfigPath -Raw -Encoding UTF8 } else { '' }
+
+$usagePath = Join-Path $RepoRoot 'docs/usage.md'
+if (-not (Test-Path -LiteralPath $usagePath -PathType Leaf)) {
+    Add-Failure 'Missing docs/usage.md.'
+} else {
+    $tableClaude = @{}
+    $tableCodex = @{}
+    foreach ($line in (Get-Content -LiteralPath $usagePath -Encoding UTF8)) {
+        $cells = [regex]::Match($line, '^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*$')
+        if (-not $cells.Success) { continue }
+        $claudeCell = $cells.Groups[2].Value
+        $codexCell = $cells.Groups[3].Value
+        $row = [regex]::Match($claudeCell, '^`(project-[a-z-]+)`:\s*(\w+),\s*(\w+)$')
+        if ($row.Success) { $tableClaude[$row.Groups[1].Value] = @{ Model = $row.Groups[2].Value.ToLowerInvariant(); Effort = $row.Groups[3].Value } }
+        $primary = [regex]::Match($claudeCell, '^\w+ \(`(\w+)`\),\s*(\w+)$')
+        if ($primary.Success) { $tableClaude['(primary)'] = @{ Model = $primary.Groups[1].Value; Effort = $primary.Groups[2].Value } }
+        $row = [regex]::Match($codexCell, '^`(project_[a-z_]+)`:\s*(.+?),\s*(\w+)$')
+        if ($row.Success) { $tableCodex[$row.Groups[1].Value] = @{ Model = ($row.Groups[2].Value.ToLowerInvariant() -replace ' ', '-'); Effort = $row.Groups[3].Value } }
+        $primary = [regex]::Match($codexCell, '\(`([^`]+)`\),\s*(\w+)$')
+        if ($primary.Success) { $tableCodex['(primary)'] = @{ Model = $primary.Groups[1].Value; Effort = $primary.Groups[2].Value } }
+    }
+    if ($tableClaude.Count -eq 0) { Add-Failure 'docs/usage.md has no parsable Claude Code role table.' }
+
+    $claudeActual = @{} + $claudeProfiles
+    if ($settings) { $claudeActual['(primary)'] = @{ Model = $settings.model; Effort = $settings.effortLevel } }
+    $codexActual = @{} + $codexProfiles
+    $codexActual['(primary)'] = @{
+        Model = Get-MatchValue $codexConfigText '(?m)^model\s*=\s*"([^"]+)"'
+        Effort = Get-MatchValue $codexConfigText '(?m)^model_reasoning_effort\s*=\s*"([^"]+)"'
+    }
+    $comparisons = @(
+        @{ Label = 'Claude Code'; Table = $tableClaude; Actual = $claudeActual },
+        @{ Label = 'Codex'; Table = $tableCodex; Actual = $codexActual }
+    )
+    foreach ($cmp in $comparisons) {
+        foreach ($key in $cmp.Actual.Keys) {
+            if (-not $cmp.Table.ContainsKey($key)) { Add-Failure "$($cmp.Label) role '$key' is configured but missing from the docs/usage.md table."; continue }
+            $want = $cmp.Table[$key]; $have = $cmp.Actual[$key]
+            if ($want.Model -ne $have.Model -or $want.Effort -ne $have.Effort) {
+                Add-Failure "$($cmp.Label) role '$key': docs/usage.md says $($want.Model)/$($want.Effort) but the configuration is $($have.Model)/$($have.Effort)."
+            }
+        }
+        foreach ($key in $cmp.Table.Keys) {
+            if (-not $cmp.Actual.ContainsKey($key)) { Add-Failure "$($cmp.Label) role '$key' is in the docs/usage.md table but has no configuration." }
+        }
+    }
+}
+
+# The shared delegation rule is repeated in several instruction files; keep its key sentences aligned.
+$delegationChecks = @(
+    @{ File = 'CLAUDE.md'; Phrases = @('pays for its startup cost', 'high-risk changes', 'return a blocker instead of asking the user', 'at most two active subagents') },
+    @{ File = 'templates/new-project-CLAUDE.md'; Phrases = @('pays for its startup cost', 'high-risk changes', 'return a blocker instead of asking the user', 'at most two active subagents') },
+    @{ File = 'AGENTS.md'; Phrases = @('pays for its startup cost', 'High-risk changes always get an independent review', 'return a blocker instead of asking the user') }
+)
+foreach ($check in $delegationChecks) {
+    $checkPath = Join-Path $RepoRoot $check.File
+    if (-not (Test-Path -LiteralPath $checkPath -PathType Leaf)) { Add-Failure "Missing file: $($check.File)"; continue }
+    $checkText = Get-Content -LiteralPath $checkPath -Raw -Encoding UTF8
+    foreach ($phrase in $check.Phrases) {
+        if ($checkText.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) {
+            Add-Failure "$($check.File) no longer contains the delegation rule sentence '$phrase'."
+        }
+    }
+}
+
 if ($failures.Count -gt 0) {
     Write-Host "Plugin validation FAILED ($($failures.Count) problem(s)):"
     $failures | ForEach-Object { Write-Host " - $_" }
