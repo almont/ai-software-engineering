@@ -10,7 +10,7 @@ The repository is documentation-first. It has no runtime, package manager, or in
 
 ## Agent Operating Model
 
-Agents should act as experienced Staff Engineers. They should optimize for:
+Agents should act as experienced Senior Staff Engineers. They should optimize for:
 
 - Clarity.
 - Automated tests.
@@ -52,9 +52,11 @@ All durable repository documentation must be written in English.
 
 Use `templates/new-project-CLAUDE.md` to copy canonical agent instructions into a new repository. Configure or prompt tools that do not discover `CLAUDE.md` automatically to read it before working.
 
+For a project without an application, the template starts with a minimal runnable workflow, consequential setup decisions, and verified setup, run, and test commands.
+
 Use `templates/project-overview.md` to create an onboarding-first `docs/project-overview.md` in target repositories that do not already have one. The template helps humans and agents map purpose, system context, domains, services, workflows, repository structure, local development, operations, tests, and governance.
 
-The README includes an agent-driven adoption prompt for applying these presets to an existing local repository. The prompt tells agents to inspect the target repository first, copy `presets/` and `templates/` completely, preserve legacy project knowledge, merge instruction files into `CLAUDE.md` without relevance filtering, merge duplicate guidance conservatively, and avoid blind overwrites.
+The README includes an agent-driven adoption prompt for applying these presets to an existing local repository. It preserves project-specific instructions, inventories and compares all source assets, and reports collisions for reconciliation while copying unaffected paths.
 
 ### Git Branch And Pull Request Workflow
 
@@ -62,13 +64,13 @@ New implementations start on a dedicated branch from a verified remote base. The
 
 ### New Feature Planning
 
-Use `templates/new-feature-request.md` to capture the feature request. Use `presets/new-feature-planning.md` to have an agent produce a Staff Engineer-level plan before implementation. Move to `presets/implementation-guidelines.md` only after scope, trade-offs, tests, security, reliability, observability, rollout, and rollback have been reviewed.
+Use `templates/new-feature-request.md` to capture the feature request. Use `presets/new-feature-planning.md` to have an agent produce a Senior Staff Engineer-level plan before implementation. Move to `presets/implementation-guidelines.md` only after scope, trade-offs, tests, security, reliability, observability, rollout, and rollback have been reviewed.
 
 Use `presets/ambiguity-resolution.md` as an optional ambiguity-resolution workflow when a plan needs deliberate stress-testing. The workflow asks one focused question at a time, recommends an answer, and resolves decision dependencies before implementation.
 
 Use `presets/test-driven-implementation.md` for behavior-changing implementation work where automated tests are practical.
 
-Use `presets/change-risk-calibration.md` when the required validation depth is unclear. Use `presets/legacy-change-guidelines.md` for legacy or under-tested projects. Use `presets/post-change-assessment.md` after code changes or meaningful configuration changes.
+Use `presets/change-risk-calibration.md` when the required validation depth is unclear. Use `presets/legacy-change-guidelines.md` to establish a baseline before editing legacy or under-tested workflows and compare results after the change. Use `presets/post-change-assessment.md` after code changes or meaningful configuration changes.
 
 ### Parallel Agents
 
@@ -103,7 +105,7 @@ Use `templates/decision-log-entry.md` when adding new decision files.
 - The repository is documentation-first and script-free.
 - `CLAUDE.md` is the canonical source for agent behavior across AI tools.
 - Durable documentation must be written in English.
-- Agents operate with Staff Engineer judgment.
+- Agents operate with Senior Staff Engineer judgment.
 - Agents must think before coding, state assumptions, surface ambiguity, and avoid silent interpretation when requirements are unclear.
 - Legacy projects should not receive DDD layers, new architectural patterns, structural migrations, or DDD terminology unless the existing architecture already uses them or the user explicitly requests that migration.
 - SOLID should evaluate changed code, not justify broad refactors or new architecture.
@@ -121,5 +123,5 @@ Use `templates/decision-log-entry.md` when adding new decision files.
 - Development decisions are tracked as one file per decision under `docs/decisions/`.
 - New project overview files should start from `templates/project-overview.md`, which is optimized for human onboarding and agent orientation through practical sections and Mermaid diagrams.
 - Documentation validation is maintained as a lightweight checklist rather than a runtime test suite or apply script.
-- The local adoption workflow uses an agent prompt that preserves target repository knowledge first, copies `presets/` and `templates/` completely, and merges instruction content into `CLAUDE.md` without relevance filtering.
+- The local adoption workflow preserves target repository knowledge, merges instruction content into `CLAUDE.md` without relevance filtering, and reports the asset copy as complete only when all source entries match the target.
 - The Codex `AGENTS.md` points to `CLAUDE.md`, which remains the canonical source for agent behavior.

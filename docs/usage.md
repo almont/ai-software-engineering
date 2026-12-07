@@ -2,7 +2,7 @@
 
 This repository is a source of truth for AI agent instructions and review presets.
 
-All durable documentation copied from this repository should remain in English. Agents should act with Staff Engineer judgment, considering scale, operational risk, long-term maintenance, and system sustainability.
+All durable documentation copied from this repository should remain in English. Agents should act with Senior Staff Engineer judgment, considering scale, operational risk, long-term maintenance, and system sustainability.
 
 Agents should read `docs/project-overview.md` when present. If it is missing, they should inspect the project and suggest creating one before or alongside meaningful implementation work.
 
@@ -20,8 +20,9 @@ Agents should calibrate rigor to risk: documentation-only changes need lightweig
 2. Follow [client setup](#adopt-in-another-repository) for Claude Code, Codex, or both.
 3. Copy `presets/` and `templates/` completely into the target repository, preserving every file and subdirectory.
 4. Copy `templates/project-overview.md` to `docs/project-overview.md` if the target repository does not already have a project overview.
+5. Build a minimal runnable workflow for the requested outcome. Record consequential setup decisions and verify the documented setup, run, and test commands.
 
-For existing or legacy repositories, prefer the README's agent-driven adoption prompt. It instructs the agent to inspect the target repository first, preserve project-specific guidance, copy `presets/` and `templates/` completely, merge instruction files into `CLAUDE.md` without relevance filtering, merge duplicate content conservatively, and avoid blind overwrites.
+For existing or legacy repositories, use the README's agent-driven adoption prompt. It inventories all source assets, preserves target-specific instructions and colliding paths, and requires verification of the copy before claiming it is complete. After adoption, use `presets/legacy-change-guidelines.md` to establish a validation baseline before editing legacy or under-tested workflows.
 
 ## Starting An Implementation
 
@@ -30,7 +31,7 @@ Follow [the Git branch and pull request workflow](../CLAUDE.md#git-branch-and-pu
 ## New Feature Planning
 
 1. Use `templates/new-feature-request.md` to describe the feature request.
-2. Use `presets/new-feature-planning.md` to generate a Staff Engineer-level plan.
+2. Use `presets/new-feature-planning.md` to generate a Senior Staff Engineer-level plan.
 3. Use `presets/ambiguity-resolution.md` when the plan has meaningful ambiguity or needs deliberate stress-testing.
 4. Review scope, trade-offs, security, reliability, observability, test coverage, rollout, and rollback before implementation starts.
 5. Use `presets/test-driven-implementation.md` for behavior-changing implementation work where automated tests are practical.

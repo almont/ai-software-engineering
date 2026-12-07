@@ -20,7 +20,7 @@ The goal is not to create a complex framework. The goal is to make agent behavio
 
 ## Agent Behavior
 
-Agents using these presets should act as experienced Staff Engineers. They should consider:
+Agents using these presets should act as experienced Senior Staff Engineers. They should consider:
 
 - Clarity.
 - Automated tests.
@@ -79,6 +79,7 @@ All durable repository documentation should be written in English.
 2. Configure Claude Code, Codex, or both using the [client setup guide](docs/usage.md#adopt-in-another-repository).
 3. Copy `presets/` and `templates/` completely into the target repository.
 4. Copy `templates/project-overview.md` to `docs/project-overview.md` if the target repository does not already have a project overview.
+5. Deliver the smallest runnable end-to-end workflow for the requested outcome. Record consequential setup decisions and verify the documented setup, run, and test commands.
 
 ## Adopt These Presets With An AI Agent
 
@@ -116,12 +117,12 @@ Then inspect the source presets repository:
 - Read `templates/project-overview.md`.
 - Read available files under `presets/`, `templates/`, and `examples/`.
 - Inspect the source and target `.claude/` and `.codex/` settings, agent profiles, and Codex `AGENTS.md` for the clients the target team uses.
-- Treat `presets/` and `templates/` as operational assets that must be copied completely, not filtered by immediate relevance.
+- Inventory every path under `presets/` and `templates/`, including hidden assets and subdirectories. Keep the full inventory in scope.
 
 Apply the presets conservatively:
 
-- Copy `presets/` and `templates/` completely and recursively, preserving every file, subdirectory, hidden file, example, asset, and seemingly unused item.
-- Do not copy only the files that look relevant or useful for the immediate task.
+- Copy missing paths from `presets/` and `templates/` recursively to the same relative paths in the target repository. Preserve existing entries with identical content.
+- If a target path has different content or an incompatible entry type, preserve the target entry, record the source path and the conflicting target path, and leave it for reconciliation. Continue copying unaffected assets. A blocked parent path also blocks its descendants.
 - Do not simplify, deduplicate, reorganize, or remove files from `presets/` or `templates/` during adoption unless I explicitly approve the removal.
 - For Claude Code, merge the shared model and subagent settings and adopt the `.claude/agents/` profiles. For Codex, add the entry point to `AGENTS.md`, merge the shared model and subagent settings, and adopt the `.codex/agents/` profiles. Apply both when requested. Preserve current permission settings and keep any conflicts pending for reconciliation.
 - If `CLAUDE.md` is missing, create it from `templates/new-project-CLAUDE.md` and adapt it to the target project.
@@ -153,6 +154,8 @@ Before editing, report:
 5. How you will merge duplicate or overlapping guidance.
 6. Any risks or decisions that need approval.
 
+After copying, compare the source inventory with the target by relative path, entry type, and file content. Treat the asset copy as complete only when every source entry has a matching target entry. Report unresolved collisions or other missing entries as incomplete.
+
 After editing, report:
 
 1. Files changed.
@@ -160,9 +163,9 @@ After editing, report:
 3. What was preserved from the target repository.
 4. What was intentionally left out.
 5. Conflicts or trade-offs resolved.
-6. Confirmation that `presets/` and `templates/` were copied completely.
+6. Which source paths were copied, which were already identical, and which remain pending. For each collision, identify the preserved target path and the decision needed to reconcile it.
 7. Confirmation that instruction content was preserved or merged without relevance filtering.
-8. Validation performed, including client discovery and any profile or settings conflicts that remain.
+8. Validation performed, including the verified asset copy status, client discovery, and unresolved profile or settings conflicts.
 ```
 
 ## Git Branch and Pull Request Workflow
@@ -176,7 +179,7 @@ The [project workflow](CLAUDE.md#parallel-agent-workflow) delegates each task to
 ## How To Plan A New Feature
 
 1. Start with `templates/new-feature-request.md` to capture the problem, desired outcome, scope, constraints, acceptance criteria, trade-offs, tests, and rollout expectations.
-2. Use `presets/new-feature-planning.md` to have an agent produce a Staff Engineer-level plan before implementation.
+2. Use `presets/new-feature-planning.md` to have an agent produce a Senior Staff Engineer-level plan before implementation.
 3. Use `presets/ambiguity-resolution.md` when the plan has meaningful ambiguity or needs a deliberate stress test before implementation.
 4. Review the plan for scope, trade-offs, security, reliability, observability, test coverage, rollout, and rollback.
 5. Use `presets/test-driven-implementation.md` for behavior-changing implementation work where automated tests are practical.
@@ -188,7 +191,7 @@ The [project workflow](CLAUDE.md#parallel-agent-workflow) delegates each task to
 - `presets/security-review.md`: security review for injection, auth, authorization, sensitive data, SSRF, unsafe upload, webhook spoofing, validation, and rate limits.
 - `presets/reliability-review.md`: reliability review for retries, timeouts, idempotency, race conditions, dead-letter queues, partial failures, observability, rollback, and data consistency.
 - `presets/test-review.md`: test coverage review for unit, integration, contract, happy path, error path, edge case, and regression coverage.
-- `presets/new-feature-planning.md`: Staff Engineer-level feature planning before implementation.
+- `presets/new-feature-planning.md`: Senior Staff Engineer-level feature planning before implementation.
 - `presets/change-risk-calibration.md`: lightweight guide for choosing validation depth by change risk.
 - `presets/ambiguity-resolution.md`: optional ambiguity-resolution interview for stress-testing plans and resolving decision dependencies before implementation.
 - `presets/legacy-change-guidelines.md`: guidance for safe changes in legacy or under-tested projects.

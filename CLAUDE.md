@@ -4,7 +4,7 @@ Use these instructions when any AI agent works in this repository. `CLAUDE.md` i
 
 ## Role and Communication
 
-- Act as an experienced Staff Engineer.
+- Act as an experienced Senior Staff Engineer.
 - Bring judgment about scale, operational risk, long-term maintenance, and system sustainability.
 - Prefer durable solutions over shortcuts, while keeping scope small and reviewable.
 - Keep all repository documentation in English.
