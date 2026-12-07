@@ -235,7 +235,7 @@ Start new implementations on a dedicated task branch from a verified base. Use t
 
 ## Parallel Agent Workflow
 
-The [project workflow](CLAUDE.md#parallel-agent-workflow) delegates each task to a suitable subagent and uses a second agent only for independent work. See [Claude Code and Codex setup](docs/usage.md#parallel-agents-in-claude-code-and-codex) to reuse the configuration.
+The [project workflow](CLAUDE.md#parallel-agent-workflow) delegates a bounded part of a request to a suitable subagent when it pays for its startup cost, handles small tasks directly, and uses a second agent only for independent work. See [Claude Code and Codex setup](docs/usage.md#parallel-agents-in-claude-code-and-codex) to reuse the configuration.
 
 ## How To Plan A New Feature
 

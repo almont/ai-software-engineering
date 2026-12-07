@@ -4,6 +4,8 @@
 
 Accepted
 
+The rule to delegate at least one part of every task is superseded by [decision 0033](0033-delegate-when-it-pays-for-itself.md). The concurrency limit, integration ownership, and shared-instruction layout remain in effect.
+
 ## Date
 
 2026-12-06
