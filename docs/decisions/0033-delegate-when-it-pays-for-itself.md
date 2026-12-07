@@ -10,7 +10,7 @@ Accepted
 
 ## Context
 
-[Decision 0020](0020-route-work-through-specialized-agents.md) required the primary agent to delegate at least one bounded part of every request that required work, including read-only questions. Its follow-up asked to compare elapsed time, usage, and rework on representative tasks before widening the workflow; that comparison was not recorded.
+[Decision 0020](0020-route-work-through-specialized-agents.md) required the primary agent to delegate at least one bounded part of every request that required work, including read-only questions. Its follow-up asked to compare elapsed time, usage, and rework on representative tasks before increasing concurrency or effort; that comparison was not recorded.
 
 Observations from one working session, not a controlled measurement:
 
@@ -27,13 +27,13 @@ Replace "delegate at least one part of every request" with "delegate a bounded p
 - long or noisy validation,
 - work that fits a cheaper profile, such as Git, documentation, or test writing in Claude Code.
 
-Handle small read-only questions, single-file edits, and facts found with a few targeted commands directly. Keep everything else from decision 0020: at most two active subagents, a second only for independent work, one agent per edited file at a time, integration, validation, branch changes, and publication owned by the primary agent, and a notice to the user when needed delegation is unavailable.
+Handle small read-only questions, low-risk single-file edits, and facts or Git state found with a few targeted commands directly. High-risk changes, such as authentication, authorization, money movement, migrations, or infrastructure, always get an independent review, so a one-file change does not bypass it. Keep everything else from decision 0020: at most two active subagents, a second only for independent work, one agent per edited file at a time, integration, validation, branch changes, and publication owned by the primary agent, and a notice to the user when needed delegation is unavailable.
 
 Update `CLAUDE.md`, `AGENTS.md`, `templates/new-project-CLAUDE.md`, `README.md`, and `docs/usage.md`, including the client verification step that asked for delegation of a read-only check.
 
 ## Consequences
 
-Small tasks cost fewer tokens and less time, and the instructions no longer reward delegation done for its own sake. The primary agent now decides when delegation is warranted, so it can undervalue risk and skip an independent check. The named cases, especially independent review of risky changes, are meant to limit that. A second perspective on every task is no longer guaranteed. The evidence above is anecdotal and from a single session.
+Small tasks cost fewer tokens and less time, and the instructions no longer reward delegation done for its own sake. The primary agent now decides when delegation is warranted, so it can undervalue risk and skip an independent check. The named cases and the rule that high-risk changes always get an independent review are meant to limit that, but "low-risk" and "non-trivial" remain judgments. A second perspective on every task is no longer guaranteed. The evidence above is anecdotal and from a single session.
 
 ## Follow-Up
 
