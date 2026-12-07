@@ -119,8 +119,10 @@ foreach ($skill in $skillNames) {
     }
 
     $skillFolder = Split-Path -Parent $skillFile
-    foreach ($link in [regex]::Matches($text, '\]\(([^)\s]+)\)')) {
-        $target = $link.Groups[1].Value
+    # Inline links, with optional <angle brackets> or "title", and reference-style definitions.
+    $linkPattern = '\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)|(?m)^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+"[^"]*")?\s*$'
+    foreach ($link in [regex]::Matches($text, $linkPattern)) {
+        $target = if ($link.Groups[1].Success) { $link.Groups[1].Value } else { $link.Groups[2].Value }
         if ($target -match '^(https?:|mailto:|#)') { continue }
         $path = ($target -split '#')[0]
         $resolved = Join-Path $skillFolder $path
@@ -128,6 +130,27 @@ foreach ($skill in $skillNames) {
             Add-Failure "Skill '$skill' link '$target' resolves outside the plugin package."
         } elseif (-not (Test-Path -LiteralPath $resolved)) {
             Add-Failure "Skill '$skill' link '$target' does not resolve."
+        }
+    }
+}
+
+# 4. Documentation version notes: the newest "Version X.Y.Z" note must match the manifests.
+if ($claudeManifest -and $claudeManifest.version) {
+    foreach ($doc in @('README.md', 'docs/usage.md', 'docs/project-overview.md')) {
+        $docPath = Join-Path $RepoRoot $doc
+        if (-not (Test-Path -LiteralPath $docPath -PathType Leaf)) {
+            Add-Failure "Missing documentation file: $doc"
+            continue
+        }
+        $docText = Get-Content -LiteralPath $docPath -Raw -Encoding UTF8
+        $noted = @([regex]::Matches($docText, '(?m)^Version (\d+\.\d+\.\d+)\b') | ForEach-Object { [version]$_.Groups[1].Value })
+        if ($noted.Count -eq 0) {
+            Add-Failure "$doc has no 'Version X.Y.Z' note."
+        } else {
+            $newest = ($noted | Sort-Object -Descending | Select-Object -First 1).ToString()
+            if ($newest -ne $claudeManifest.version) {
+                Add-Failure "$doc newest version note is $newest, but the manifests are $($claudeManifest.version)."
+            }
         }
     }
 }
