@@ -3,6 +3,7 @@ name: project-test-writer
 description: Write the smallest failing test first for the assigned behavior and confirm it fails for the expected reason.
 model: sonnet
 effort: medium
+tools: Read, Grep, Glob, Edit, Write, Bash
 disallowedTools: Agent
 ---
 

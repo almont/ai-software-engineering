@@ -3,6 +3,7 @@ name: project-validator
 description: Run known validation commands and report actionable results.
 model: haiku
 effort: low
+tools: Read, Grep, Glob, Bash
 disallowedTools: Agent
 ---
 

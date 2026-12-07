@@ -153,6 +153,19 @@ The [shared workflow](../CLAUDE.md#parallel-agent-workflow) delegates a bounded 
 
 The Codex defaults target the app, CLI, and IDE extension. For a team using clients that support GPT-6.2, use GPT-6.2 Sol for routine work and consider GPT-6.2 Astra for critical review. Update the primary `model` and `default_subagent_model` in `.codex/config.toml` and the relevant model pins in `.codex/agents/`. Changing the session model alone leaves explicit profile pins in effect. See [model availability by client](https://learn.chatgpt.com/docs/models).
 
+### Enforced Protections
+
+Instructions in prose do not stop a subagent, so the Claude Code configuration enforces the main boundaries:
+
+- Every `.claude/agents/` profile lists its `tools`. Without the list a subagent inherits every tool, including MCP connectors. Explorer, reviewer, critical reviewer, validator, and Git operator get `Read, Grep, Glob, Bash` and no edit tools; the docs writer gets edit tools and no `Bash`; the implementer and test writer get both. `Bash` cannot be narrowed per profile, so a read-only role can still change files through the shell.
+- `.claude/settings.json` denies force pushes and `git reset --hard`, and asks before any push, pull request creation, merge, or edit of `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.codex/`, and `.github/`. Deny rules apply to subagents. Allow rules and the `env` limits apply only after the workspace trust prompt is accepted. A `Bash` rule does not match every form of a command: `git -c` and `git -C` pushes need their own entries, and a flag placed after the arguments is not matched by the force-push deny rules, so the push confirmation is the backstop.
+- The primary agent publishes. The `project-git` profile commits only when authorized and never pushes, opens pull requests, or merges.
+- Branch protection and the required `validate-plugin` check are GitHub repository settings that these files cannot create. Enable them separately.
+
+Codex does not offer the same controls. Subagents inherit the sandbox and approval settings of the parent session, and a custom agent file cannot override them, so the "read-only" Codex roles are read-only only when the session runs in a read-only or restricted sandbox. Start Codex sessions for this repository in the sandbox you want subagents to have. Nested delegation is limited by the role instructions, because no depth setting is documented.
+
+The `permissions` block protects this repository. It is not part of the shared model and subagent settings that [adoption](#adopt-in-another-repository) merges into another project, which keeps its own permission settings.
+
 ### Adopt In Another Repository
 
 1. Install or merge the shared instructions and presets using the README's adoption workflow. The new-project template already includes the shared delegation rules.
