@@ -100,9 +100,9 @@ Use review presets in `presets/` to focus agents on engineering quality, securit
 
 ### Documentation Validation
 
-Use the lightweight validation checklist in `docs/maintenance.md` for documentation changes. The repository remains script-free; validation is performed with standard file listing and search commands.
+Use the lightweight validation checklist in `docs/maintenance.md` for documentation changes. Documentation checks use standard file listing and search commands.
 
-Plugin validation additionally checks manifests, catalogs, skill frontmatter, and package-local references. Follow the [plugin validation checklist](usage.md#validate-plugin-changes) for isolated installation and clean-repository smoke checks. Structural validation and observed live-client behavior must be reported separately.
+Plugin validation additionally checks manifests, catalogs, skill frontmatter, and package-local references with `scripts/validate-plugin.ps1`, which also runs in the `Validate plugin` GitHub Actions workflow on every pull request and push to `main`. Follow the [plugin validation checklist](usage.md#validate-plugin-changes) for isolated installation and clean-repository smoke checks. Structural validation and observed live-client behavior must be reported separately.
 
 ## Documentation Governance
 
