@@ -35,7 +35,7 @@ This repository has no runtime test suite. For documentation changes, run lightw
 
 ```bash
 find . -maxdepth 3 -type f | sort
-rg -n "[U]NFINISHED|[P]LACEHOLDER|[R]EPLACE_ME|[s]ample credential" . -g "*.md" -g "!docs/superpowers/**"
+rg -n "[U]NFINISHED|[P]LACEHOLDER|[R]EPLACE_ME|[s]ample credential" . -g "*.md"
 rg -n "examples/.*\\.md" README.md docs examples templates presets CLAUDE.md
 ```
 
