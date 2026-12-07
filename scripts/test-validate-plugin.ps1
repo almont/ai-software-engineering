@@ -14,7 +14,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $validator = Join-Path $repoRoot 'scripts/validate-plugin.ps1'
-$tracked = @('plugins', '.claude-plugin', '.agents', '.claude', '.codex', 'CLAUDE.md', 'AGENTS.md', 'README.md', 'docs/usage.md', 'docs/project-overview.md', 'templates/new-project-CLAUDE.md')
+$tracked = @('plugins', '.claude-plugin', '.agents', '.claude/agents', '.claude/settings.json', '.codex', 'CLAUDE.md', 'AGENTS.md', 'README.md', 'docs/usage.md', 'docs/project-overview.md', 'templates/new-project-CLAUDE.md')
 
 function Edit-File([string]$Root, [string]$Relative, [string]$Old, [string]$New) {
     $path = Join-Path $Root $Relative
@@ -91,6 +91,18 @@ $cases = @(
        Mutate = { param($r) Edit-File $r '.claude/settings.json' '"Bash(git reset --hard *)"' '"Bash(echo *)"' } },
     @{ Name = 'settings stop asking before a push'; Exit = 1; Match = "no longer asks before 'Bash(git push *)'"
        Mutate = { param($r) Edit-File $r '.claude/settings.json' '"Bash(git push *)"' '"Bash(echo x)"' } },
+    @{ Name = 'settings stop denying hard resets through git -C'; Exit = 1; Match = "no longer denies 'Bash(git -C * reset --hard *)'"
+       Mutate = { param($r) Edit-File $r '.claude/settings.json' '"Bash(git -C * reset --hard *)"' '"Bash(echo *)"' } },
+    @{ Name = 'settings stop asking before a git -C push'; Exit = 1; Match = "no longer asks before 'Bash(git -C * push *)'"
+       Mutate = { param($r) Edit-File $r '.claude/settings.json' '"Bash(git -C * push *)"' '"Bash(echo x)"' } },
+    @{ Name = 'settings stop denying hard resets in PowerShell'; Exit = 1; Match = "no longer denies 'PowerShell(git reset --hard *)'"
+       Mutate = { param($r) Edit-File $r '.claude/settings.json' '"PowerShell(git reset --hard *)"' '"PowerShell(echo *)"' } },
+    @{ Name = 'settings stop asking before a push in PowerShell'; Exit = 1; Match = "no longer asks before 'PowerShell(git push *)'"
+       Mutate = { param($r) Edit-File $r '.claude/settings.json' '"PowerShell(git push *)"' '"PowerShell(echo x)"' } },
+    @{ Name = 'Claude profile has an empty tools line'; Exit = 1; Match = "no 'tools' allowlist"
+       Mutate = { param($r) Edit-File $r '.claude/agents/project-reviewer.md' 'tools: Read, Grep, Glob, Bash' 'tools:' } },
+    @{ Name = 'Claude profile has no name'; Exit = 1; Match = 'has no name'
+       Mutate = { param($r) Edit-File $r '.claude/agents/project-reviewer.md' 'name: project-reviewer' 'label: project-reviewer' } },
     @{ Name = 'template loses a delegation sentence'; Exit = 1; Match = 'templates/new-project-CLAUDE.md no longer contains'
        Mutate = { param($r) Edit-File $r 'templates/new-project-CLAUDE.md' 'pays for its startup cost' 'pays off' } },
     @{ Name = 'AGENTS.md loses the high-risk sentence'; Exit = 1; Match = 'AGENTS.md no longer contains'
@@ -108,6 +120,7 @@ try {
         $copy = Join-Path $work ([guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path (Join-Path $copy 'docs') -Force | Out-Null
         New-Item -ItemType Directory -Path (Join-Path $copy 'templates') -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $copy '.claude') -Force | Out-Null
         foreach ($item in $tracked) {
             Copy-Item -LiteralPath (Join-Path $repoRoot $item) -Destination (Join-Path $copy $item) -Recurse -Force
         }

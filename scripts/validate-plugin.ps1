@@ -110,8 +110,8 @@ foreach ($skill in $skillNames) {
         Add-Failure "Skill '$skill' has no frontmatter block."
     } else {
         $frontmatter = $match.Groups[1].Value
-        $nameMatch = [regex]::Match($frontmatter, '(?m)^name:\s*(.+?)\s*$')
-        $descMatch = [regex]::Match($frontmatter, '(?m)^description:\s*(.+?)\s*$')
+        $nameMatch = [regex]::Match($frontmatter, '(?m)^name:[ \t]*(\S.*?)[ \t\r]*$')
+        $descMatch = [regex]::Match($frontmatter, '(?m)^description:[ \t]*(\S.*?)[ \t\r]*$')
         if (-not $nameMatch.Success -or $nameMatch.Groups[1].Value -ne $skill) {
             Add-Failure "Skill '$skill' frontmatter name must equal its directory name."
         }
@@ -197,11 +197,17 @@ $settings = Read-Json $settingsPath
 if ($settings) {
     $deny = @($settings.permissions.deny)
     $ask = @($settings.permissions.ask)
-    foreach ($rule in @('Bash(git push --force *)', 'Bash(git push -f *)', 'Bash(git reset --hard *)')) {
-        if ($deny -notcontains $rule) { Add-Failure ".claude/settings.json no longer denies '$rule'." }
-    }
-    foreach ($rule in @('Bash(git push *)', 'Bash(gh pr merge *)')) {
-        if ($ask -notcontains $rule) { Add-Failure ".claude/settings.json no longer asks before '$rule'." }
+    # Rules are tool specific: a Bash rule does not apply to the PowerShell tool, so both are required.
+    foreach ($tool in @('Bash', 'PowerShell')) {
+        foreach ($command in @('git push --force *', 'git push -f *', 'git reset --hard *', 'git -C * reset --hard *', 'git -c * reset --hard *')) {
+            $rule = "$tool($command)"
+            # Case-sensitive: git -C and git -c are different options, and -notcontains ignores case.
+            if ($deny -cnotcontains $rule) { Add-Failure ".claude/settings.json no longer denies '$rule'." }
+        }
+        foreach ($command in @('git push *', 'git -c * push *', 'git -C * push *', 'gh pr create *', 'gh pr merge *')) {
+            $rule = "$tool($command)"
+            if ($ask -cnotcontains $rule) { Add-Failure ".claude/settings.json no longer asks before '$rule'." }
+        }
     }
 }
 
@@ -213,12 +219,14 @@ if (Test-Path -LiteralPath $claudeAgentsDir -PathType Container) {
         $front = [regex]::Match($profileText, '(?s)\A---\r?\n(.*?)\r?\n---')
         if (-not $front.Success) { Add-Failure "Claude profile $($file.Name) has no frontmatter."; continue }
         $frontText = $front.Groups[1].Value
-        $profileName = Get-MatchValue $frontText '(?m)^name:\s*(\S+)\s*$'
-        if (-not (Get-MatchValue $frontText '(?m)^tools:\s*(\S.*)$')) { Add-Failure "Claude profile $($file.Name) has no 'tools' allowlist." }
-        if ((Get-MatchValue $frontText '(?m)^disallowedTools:\s*(.*)$') -notmatch '\bAgent\b') { Add-Failure "Claude profile $($file.Name) does not disallow the Agent tool." }
+        # Match within one line only: \s would cross a line break and capture the next field.
+        $profileName = Get-MatchValue $frontText '(?m)^name:[ \t]*(\S+)[ \t\r]*$'
+        if (-not $profileName) { Add-Failure "Claude profile $($file.Name) has no name."; continue }
+        if (-not (Get-MatchValue $frontText '(?m)^tools:[ \t]*(\S.*)$')) { Add-Failure "Claude profile $($file.Name) has no 'tools' allowlist." }
+        if ((Get-MatchValue $frontText '(?m)^disallowedTools:[ \t]*(.*)$') -notmatch '\bAgent\b') { Add-Failure "Claude profile $($file.Name) does not disallow the Agent tool." }
         $claudeProfiles[$profileName] = @{
-            Model = Get-MatchValue $frontText '(?m)^model:\s*(\S+)\s*$'
-            Effort = Get-MatchValue $frontText '(?m)^effort:\s*(\S+)\s*$'
+            Model = Get-MatchValue $frontText '(?m)^model:[ \t]*(\S+)[ \t\r]*$'
+            Effort = Get-MatchValue $frontText '(?m)^effort:[ \t]*(\S+)[ \t\r]*$'
         }
     }
 } else {
