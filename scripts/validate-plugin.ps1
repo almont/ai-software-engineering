@@ -155,6 +155,29 @@ if ($claudeManifest -and $claudeManifest.version) {
     }
 }
 
+# 5. Engineering reference: key principles must stay present in CLAUDE.md and in the package copy.
+# This guards against a principle disappearing from either side; it does not compare meaning.
+$principleTerms = @(
+    'Senior Staff Engineer', 'DDD', 'SOLID', 'DRY', 'TDD', 'idempotency', 'SSRF', 'injection',
+    'authorization', 'backward compatibility', 'trade-off', 'secrets', 'browser'
+)
+$principleSources = @(
+    @{ Label = 'CLAUDE.md'; Path = (Join-Path $RepoRoot 'CLAUDE.md') },
+    @{ Label = 'plugins/almont/references/engineering.md'; Path = (Join-Path $pluginDir 'references/engineering.md') }
+)
+foreach ($source in $principleSources) {
+    if (-not (Test-Path -LiteralPath $source.Path -PathType Leaf)) {
+        Add-Failure "Missing file: $($source.Label)"
+        continue
+    }
+    $sourceText = Get-Content -LiteralPath $source.Path -Raw -Encoding UTF8
+    foreach ($term in $principleTerms) {
+        if ($sourceText.IndexOf($term, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) {
+            Add-Failure "$($source.Label) no longer mentions '$term'; keep the engineering principles aligned."
+        }
+    }
+}
+
 if ($failures.Count -gt 0) {
     Write-Host "Plugin validation FAILED ($($failures.Count) problem(s)):"
     $failures | ForEach-Object { Write-Host " - $_" }
