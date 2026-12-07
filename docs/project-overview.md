@@ -60,7 +60,7 @@ The README includes an agent-driven adoption prompt for applying these presets t
 
 ### Git Branch And Pull Request Workflow
 
-New implementations start on a dedicated branch from a verified remote base. The [canonical workflow](../CLAUDE.md#git-branch-and-pull-request-workflow) covers dirty worktrees, task branch naming, publication authorization, pull request targets, and merge checks. The project template carries the same rules into target repositories.
+New implementations start on a dedicated branch from a verified remote base or a local base when no remote branch exists. The [canonical workflow](../CLAUDE.md#git-branch-and-pull-request-workflow) covers initial setup, dirty worktrees, task branch naming, publication authorization, pull request targets, and merge checks. The project template carries the same rules into target repositories.
 
 ### New Feature Planning
 
