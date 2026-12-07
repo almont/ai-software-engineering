@@ -1,6 +1,100 @@
 # Usage
 
-This repository is a source of truth for AI agent instructions and review presets.
+Use the `almont` plugin for engineering workflows without adding setup files to a consuming project. The optional copy-based instructions later in this guide remain available for teams that want repository-owned presets.
+
+## Plugin Workflows
+
+The self-contained package lives in `plugins/almont/`. Its shared reference adapts engineering principles from the canonical `CLAUDE.md`; it does not apply this repository's own documentation, branching, model, or delegation setup automatically to consuming projects. Existing instructions in the consuming project still apply.
+
+| Skill | Claude Code command | Behavior |
+| --- | --- | --- |
+| `planning` | `/almont:planning <problem>` | Inspect the project, ask focused questions, resolve ambiguity, and save the agreed plan as Markdown. |
+| `refining` | `/almont:refining <agreed plan or context>` | Refine paths, contracts, data, tests, dependencies, and delivery steps; save the result as Markdown. |
+| `implementing` | `/almont:implementing <agreed plan and refinement or context>` | Execute the planned and refined scope, validate it, and report results. |
+
+`planning` and `refining` must generate Markdown result files. Their writes are limited to these deliverables and necessary parent directories, following existing target branch and documentation workflows. They must not change application code, tests, configuration, dependencies, or instruction files, or run commands that generate unrelated files. `implementing` may edit task-related source, tests, and other requested files. No skill requires copying `CLAUDE.md`, `AGENTS.md`, presets, templates, or client settings into the consuming project. Missing overview or decision-log files do not trigger their creation.
+
+Use the user's destination or existing target documentation conventions. Otherwise save `docs/plans/<task-slug>/planning.md` and `docs/plans/<task-slug>/refining.md` in the same task directory. Refinement links its saved plan when available; when starting from agreed conversation context, it records that basis without inventing a prior file. Preserve unrelated content and user edits in existing deliverables. Follow target documentation language rules and exclude sensitive data. Before declaring completion, save and read back the result, verify links, and provide the file path in chat. A blocked write means an incomplete deliverable, not a completed phase. Mark interim results as drafts with unresolved questions.
+
+All three verbs load the same shared engineering guidance and respect existing target instructions and client permissions. `planning` looks up codebase facts before asking the user. For material choices, it asks one focused question at a time, explains why it matters, recommends an answer, and describes the consequences of alternatives. It waits for the answer before dependent decisions. `refining` carries forward those decisions, resolves remaining technical choices the same way, and produces an actionable implementation design. `implementing` uses both outputs and preserves their scope while applying TDD where practical and risk-appropriate verification.
+
+Use the saved Markdown results for handoffs when available. Equivalent agreed conversation context can support direct invocation without requiring earlier commands, but invoking `planning` or `refining` always requires its own Markdown output. Missing material decisions must be resolved before dependent implementation; a completed plan or refinement alone does not authorize implementation or publication. Existing authorization carries forward without repeated approval requests.
+
+Version 0.2.0 replaces `plan`, `review`, and `implement` with exactly these three verbs, without compatibility aliases. Refresh installed plugin caches and verify the new skill names in a fresh session. Standalone code review presets remain part of optional copy-based adoption.
+
+Version 0.2.1 requires saved Markdown deliverables for planning and refinement; earlier chat-only behavior is superseded.
+
+### Install In Claude Code
+
+Keep this checkout outside the consuming repository. In your shell, register the local catalog and install at user scope:
+
+```powershell
+claude plugin marketplace add "C:/path/to/ai-software-engineering"
+claude plugin install almont@almont --scope user
+```
+
+Open Claude Code in the consuming project and use `/almont:planning`, `/almont:refining`, or `/almont:implementing`. Reload plugins or start a fresh session if the client requests it. User-scope installation uses client storage outside the consuming repository; avoid project or local scope when you want no companion files there.
+
+To load the package for one session without installing it, start from the consuming project:
+
+```powershell
+claude --plugin-dir "C:/path/to/ai-software-engineering/plugins/almont"
+```
+
+### Install In Codex
+
+Check the CLI in the environment where you intend to use the plugin:
+
+```sh
+codex --version
+codex plugin --help
+```
+
+The installation command below was verified on `0.174.0-alpha.17`. Only run it if your help lists `add`; marketplace support alone does not establish support for CLI installation. From the distribution checkout containing `.agents/plugins/marketplace.json` and `plugins/almont/`, register its catalog and install:
+
+```sh
+codex plugin marketplace add .
+codex plugin add almont@almont
+```
+
+The distribution checkout must be accessible from that exact terminal environment. Use its native absolute path if registering it from another directory. Do not paste a Windows `C:/...` path into a macOS, Linux, WSL, container, or remote shell without resolving the actual accessible path. Plugin files must already exist there: a clone of the published default branch cannot include another machine's uncommitted or unpublished plugin changes.
+
+Open a fresh session in the consuming project and select the installed plugin's `planning`, `refining`, or `implementing` skill using the client's skill picker. The exact slash-command syntax shown for Claude Code is not a Codex compatibility guarantee. If your client lacks these CLI commands, use its supported Plugins interface to install from the registered local source, or update to a client with local plugin support. Do not add a marketplace or plugin configuration to the consuming project just to enable these workflows.
+
+If registration reports `failed to resolve local marketplace source path`, verify the distribution checkout path and catalog exist in the current environment. If installation reports `unrecognized subcommand 'add'`, stop using that command and inspect the installed version's help. Where available, use the desktop Plugins interface after registering the marketplace; do not assume a different CLI installation command or an upgrade will expose it.
+
+#### WSL With Codex CLI 0.128.0
+
+This version exposes marketplace management through the shell and a `/plugins` browser inside the interactive Codex session. It does not expose `codex plugin add`. Register the distribution checkout using its WSL path, then open Codex in the consuming repository:
+
+```sh
+codex plugin marketplace add /mnt/c/Users/Pichau/Documents/ENGINEERING/ai-software-engineering
+codex
+```
+
+Inside Codex, open `/plugins`, find `almont`, and use the available install/enable action. Then use `/skills` to find the installed skills. Follow any reload or new-session instructions shown by the client. The Windows checkout is mounted into WSL, so its local plugin files can be used without publishing them first. The user profile used by WSL is separate from the Windows client's profile.
+
+The `/plugins` and `/skills` commands were checked in the official `rust-v0.128.0` [command definitions](https://github.com/openai/codex/blob/rust-v0.128.0/codex-rs/tui/src/slash_command.rs). This is version-specific source verification; interactive installation on WSL still needs confirmation in that environment.
+
+The original version 0.1.0 was verified with Codex CLI `0.174.0-alpha.17` to discover `almont:plan`, `almont:review`, and `almont:implement` through its app-server `skills/list` API in an isolated profile. That historical result does not verify discovery of the version 0.2.0 names or a particular UI's slash-command handling; validate the renamed skills separately.
+
+The catalogs are `.claude-plugin/marketplace.json` for Claude Code and `.agents/plugins/marketplace.json` for Codex. Both refer to `./plugins/almont` from this checkout's root. They belong in the distribution checkout, not in each consuming repository. Updating this checkout does not prove that an installed cached copy was refreshed; use the client's marketplace/plugin update controls and verify in a fresh session.
+
+### Validate Plugin Changes
+
+For instruction and manifest changes, use lightweight validation rather than a runtime TDD suite:
+
+1. Parse both manifests and catalogs as JSON. Confirm plugin name `almont`, matching versions, and that catalog paths resolve inside the distribution checkout.
+2. Check each skill's frontmatter and resolve its local reference links within the plugin package. The package must remain usable without the source `presets/`, repository `CLAUDE.md`, or templates beside it.
+3. When Claude Code is available, run `claude plugin validate "C:/path/to/ai-software-engineering/plugins/almont"` and validate the marketplace with `claude plugin validate "C:/path/to/ai-software-engineering"`.
+4. Use an isolated client profile or test account for installation checks. Open a separate clean fixture repository without agent setup files, record Git status and branch, exercise `planning` with an ambiguous problem, answer its focused questions, then exercise `refining` with the resulting Markdown plan. Confirm both Markdown outputs exist, contain the agreed decisions, link correctly, and are the only changed files. Branch changes must follow target instructions. Confirm no setup files were added, blocked writes are reported as incomplete, drafts expose blockers, and a material unanswered question stops dependent decisions rather than being treated as agreement.
+5. In that fixture, invoke `implementing` with the agreed plan and refinement for a small change and check that only task-related files change. Verify existing project instructions are respected when present, missing decisions block dependent edits, existing authorization is not requested again, and no publication occurs without authorization. Record the client version, discovered skill names, checks run, and any unavailable client checks.
+
+JSON, frontmatter, and reference validation establish package structure. They do not establish successful installation, command discovery, or Markdown-only write boundaries in a live client; report those results separately.
+
+## Optional Copy-Based Setup
+
+The remaining sections describe copying instructions and presets into a project. They do not apply merely because the plugin is installed.
 
 All durable documentation copied from this repository should remain in English. Agents should act with Senior Staff Engineer judgment, considering scale, operational risk, long-term maintenance, and system sustainability.
 

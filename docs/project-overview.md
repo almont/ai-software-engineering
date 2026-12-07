@@ -4,11 +4,13 @@ This document is the living overview for the AI Presets Boilerplate repository. 
 
 ## Purpose
 
-This repository provides reusable AI agent instructions, presets, templates, examples, and team review workflows centered on one canonical `CLAUDE.md` file. It standardizes how agents plan work, implement features, review code, reason about trade-offs, and preserve project-specific guidance.
+This repository provides the user-installed `almont` plugin alongside reusable AI agent instructions, presets, templates, examples, and team review workflows centered on one canonical `CLAUDE.md` file. It standardizes how agents plan work, implement features, review code, reason about trade-offs, and preserve project-specific guidance.
 
-The repository is documentation-first. It has no runtime, package manager, or install script.
+The repository is documentation-first. It has no runtime, package manager, or install script. The plugin bundles instructions and references without MCP servers or hooks.
 
 ## Agent Operating Model
+
+`CLAUDE.md` governs maintenance of this repository and the optional copy-based setup. The plugin's shared reference adapts its engineering principles, but does not automatically apply this repository's governance to consumers. Plugin workflows read existing target guidance; they do not create missing overview, decision-log, agent, or configuration files as a prerequisite.
 
 Agents should act as experienced Senior Staff Engineers. They should optimize for:
 
@@ -28,7 +30,7 @@ Agents should use DDD only when it clarifies meaningful business rules, domain b
 
 Agents should use SOLID to evaluate code they are already changing, not to justify broad refactors or new architecture. They should use DRY to protect shared business rules, invariants, calculations, validation, policies, and workflows from drifting, not to extract similar-looking code prematurely.
 
-Agents should read `docs/project-overview.md` when present. If it is missing in a target project, they should inspect the project and suggest creating one before or alongside meaningful implementation work.
+Agents should read `docs/project-overview.md` when present. In the copy-based setup, they should suggest creating one when it is missing. Plugin workflows inspect the available project context and continue without creating one.
 
 After code changes or implementation, agents should run applicable tests or validation checks and perform a brief security and reliability assessment. For frontend changes, agents should include browser-based validation when user flows, routing, forms, visual layout, responsiveness, authentication, checkout, onboarding, or other UI behavior is affected. If the project uses Playwright, Cypress, or another end-to-end framework, agents should run related tests for affected flows when practical.
 
@@ -41,6 +43,9 @@ All durable repository documentation must be written in English.
 ## Core Repository Areas
 
 - `CLAUDE.md`: canonical AI agent instructions.
+- `plugins/almont/`: self-contained `planning`, `refining`, and `implementing` skills plus shared engineering guidance, with Claude Code and Codex manifests.
+- `.claude-plugin/marketplace.json`: Claude Code catalog for user-scope installation.
+- `.agents/plugins/marketplace.json`: Codex catalog for user installation.
 - `presets/`: reusable prompts for planning, implementation, review, reliability, security, tests, and flow mapping.
 - `templates/`: copy-ready request templates, project setup files, and project overview template.
 - `examples/`: project-type examples showing which presets and templates to combine.
@@ -48,7 +53,19 @@ All durable repository documentation must be written in English.
 
 ## Main Workflows
 
+### User-Installed Plugin
+
+Keep the distribution checkout outside the consuming repository and register its local catalog in the client. Install `almont` once at user scope to use it across projects. Claude Code exposes `/almont:planning`, `/almont:refining`, and `/almont:implementing`; Codex exposes the installed skills through its supported skill picker. See the [plugin usage guide](usage.md#plugin-workflows) for local installation and validation.
+
+`planning` resolves problem ambiguity through source inspection and one focused question at a time, producing an agreed plan. `refining` details how that plan will be implemented: affected paths, contracts, data, tests, dependencies, and risk-appropriate delivery steps. Both must save Markdown results, verify them, and link them in chat. Follow target documentation conventions or use `docs/plans/<task-slug>/planning.md` and `refining.md` in the same directory. Writes are restricted to phase deliverables and required directories, following the target's branch/documentation workflow; no application changes are authorized by these phases. Drafts expose unresolved questions, and blocked writes prevent completion. `implementing` executes the agreed plan and refinement with task-related edits and validation. All verbs apply shared protections and existing target guidance without redundant approval requests.
+
+Installing the plugin needs no companion files in the consuming repository. Plugin instructions and references resolve from the installed package, not from copied target presets. Version 0.2.0 replaces the previous `plan`, `review`, and `implement` commands without aliases; installed caches require refresh. The broader preset catalog, including review, remains available through optional copy-based adoption.
+
+Version 0.2.1 requires Markdown outputs from planning and refinement. These are task deliverables, not setup files. Saved results support handoffs; equivalent agreed context can still support direct invocation without requiring previous commands, while each invoked planning/refining phase must persist its own result.
+
 ### New Project Setup
+
+The following setup and adoption workflows are optional alternatives to user-installed plugin use and deliberately add project files.
 
 Use `templates/new-project-CLAUDE.md` to copy canonical agent instructions into a new repository. Configure or prompt tools that do not discover `CLAUDE.md` automatically to read it before working.
 
@@ -84,6 +101,8 @@ Use review presets in `presets/` to focus agents on engineering quality, securit
 
 Use the lightweight validation checklist in `docs/maintenance.md` for documentation changes. The repository remains script-free; validation is performed with standard file listing and search commands.
 
+Plugin validation additionally checks manifests, catalogs, skill frontmatter, and package-local references. Follow the [plugin validation checklist](usage.md#validate-plugin-changes) for isolated installation and clean-repository smoke checks. Structural validation and observed live-client behavior must be reported separately.
+
 ## Documentation Governance
 
 Every meaningful development decision should create a decision log entry in `docs/decisions/`.
@@ -103,6 +122,8 @@ Use `templates/decision-log-entry.md` when adding new decision files.
 ## Current Design Decisions
 
 - The repository is documentation-first and script-free.
+- The primary no-copy distribution is the `almont` plugin, installed in client user storage with no companion files required in consuming repositories.
+- Plugin `planning` and `refining` generate Markdown results and link them in chat; `implementing` executes the agreed plan and technical refinement with task-related changes. Every phase follows shared protections and existing consumer guidance without bootstrapping this repository's governance there.
 - `CLAUDE.md` is the canonical source for agent behavior across AI tools.
 - Durable documentation must be written in English.
 - Agents operate with Senior Staff Engineer judgment.
@@ -110,7 +131,7 @@ Use `templates/decision-log-entry.md` when adding new decision files.
 - Legacy projects should not receive DDD layers, new architectural patterns, structural migrations, or DDD terminology unless the existing architecture already uses them or the user explicitly requests that migration.
 - SOLID should evaluate changed code, not justify broad refactors or new architecture.
 - DRY should protect shared business rules, invariants, calculations, validation, policies, and workflows from drifting, not extract similar-looking code prematurely.
-- Agents should suggest creating `docs/project-overview.md` when it is missing in a target project.
+- Copy-based presets suggest creating `docs/project-overview.md` when it is missing; plugin use has no such prerequisite.
 - Meaningful ambiguity can be handled with the optional `presets/ambiguity-resolution.md` workflow before implementation.
 - Agents prioritize minimum necessary implementation, avoid speculative flexibility, and keep changes surgical.
 - Code changes and implementations should be followed by related tests or validation checks plus a brief security and reliability assessment.

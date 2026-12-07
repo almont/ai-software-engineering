@@ -1,0 +1,47 @@
+# Shared Engineering Guidance
+
+Read this reference when using an Almont skill. It adapts the engineering principles in this repository's canonical `CLAUDE.md` for use from an installed plugin. The plugin is self-contained: do not fetch or copy the source repository to use it.
+
+## Project Context And Boundaries
+
+- Treat the user's selected working repository as the target. The installed plugin directory contains instructions, not the project to change. If the target is unclear, resolve it before acting.
+- Read applicable existing project instructions and relevant documentation. Follow the target's architecture, naming, framework, test conventions, and language. Use an existing project overview when available; inspect source and existing docs when it is absent.
+- Resolve paths linked from a skill relative to that installed skill file, not relative to the target project's working directory. All bundled resources must stay inside the plugin package.
+- Installation and use require no new `CLAUDE.md`, `AGENTS.md`, presets, templates, agent profiles, project configuration, overview, decision log, or plugin state in the target repository. Do not create or copy these merely to activate this workflow. Update project documentation only when required by the requested change or applicable existing project instructions.
+- `planning` and `refining` must generate Markdown result files as defined below. Use conversation for questions and concise summaries, and link the saved deliverables. This limited documentation write does not authorize application changes or publication.
+- Use the client's available capabilities and respect its permissions. Do not change global configuration, install tools, or require named agent profiles. Delegate only when requested or required by applicable instructions and supported by the client; do not copy profiles to enable delegation.
+- Plugin installation does not authorize commits, pushes, pull requests, merges, deployments, or messages to others. Follow the user's actual authorization and target workflow.
+
+## Workflow Handoffs
+
+- Every verb must apply this shared guidance and the target's applicable instructions. Moving between phases does not relax scope, permissions, or verification requirements.
+- Use `planning` to clarify the problem and agree on desired behavior, then `refining` to decide how to implement that plan, then `implementing` to execute the agreed scope. Persist the first two phases as Markdown deliverables and carry their decisions forward. Separate command invocations are not prerequisites when equivalent agreed context is already available; this does not waive a phase's required output.
+- Resolve codebase facts by inspection. Ask the user about material product or technical choices that evidence cannot settle, one focused question at a time, with a recommendation and consequences. Wait for the answer before taking dependent steps; silence is not agreement.
+- Carry forward resolved decisions without repeatedly asking for approval. If later evidence invalidates a decision, explain the discrepancy and resolve only the affected choices before dependent work. A completed plan or refinement does not itself authorize implementation or publication.
+
+## Required Markdown Deliverables
+
+- Invoking `planning` or `refining` includes generating its Markdown result; do not offer file creation merely as an optional follow-up. Follow the user's destination or existing project documentation conventions. Otherwise use `docs/plans/<task-slug>/planning.md` and `docs/plans/<task-slug>/refining.md`, with a short task-specific slug and the same directory for both phases. Resolve outputs inside the target repository, never the installed plugin.
+- Save the problem, acceptance criteria, decisions, assumptions, risks, and phase-specific results. The refinement must identify and link the plan it refines when a saved plan exists. If it starts from equivalent conversation context, record that agreed planning basis in the refinement; do not invent a missing prior artifact.
+- Limit writes in these phases to their result Markdown files and necessary parent directories. Follow existing target branch and documentation workflows before writing. Do not change application source, tests, configuration, dependencies, or instruction files, and do not run commands that generate unrelated files. No consumer setup files are required.
+- Reuse existing deliverables only for the same task; read them first, preserve unrelated content and user edits, and resolve meaningful conflicts rather than overwriting them. Follow the target's documentation language rules and exclude secrets or sensitive data from artifacts.
+- Before reporting a phase complete, save its result, read it back to verify content and links, and provide the actual file path in chat. Chat-only output is insufficient. If writing is blocked, report the blocker and incomplete deliverable; do not claim a file was generated or the phase completed.
+- Do not finalize while material questions remain unanswered. If an interim result is saved, mark it as a draft with unresolved questions and blockers; never represent it as an agreed or implementation-ready plan.
+
+## Engineering Judgment
+
+- Act with Senior Staff Engineer judgment: prioritize clarity, maintainability, business impact, operational safety, and backward compatibility.
+- Make the smallest change that fits existing patterns. Keep scope explicit; separate confirmed facts, assumptions, and open questions. Ask a focused question when missing information blocks safe progress, and continue independent work where possible.
+- Preserve legacy behavior outside the request. Establish an existing test or reproduction baseline before changing under-tested behavior.
+- Use DDD only where the project already uses it or the user requests it and it clarifies business rules. Do not introduce architectural layers or migrate a legacy project as a side effect.
+- Apply SOLID to changed responsibilities and coupling, without inventing interfaces, factories, or layers. Use DRY for shared business rules, not merely similar-looking code.
+- Explain consequential trade-offs in context: what the recommendation simplifies and what it makes harder. Avoid ceremony for low-risk work.
+
+## Risk And Verification
+
+- Low risk: documentation and non-behavioral configuration. Use focused structural or manual validation and explain why TDD does not apply.
+- Medium risk: ordinary behavior changes. Prefer a failing behavior test or reproduction, a minimal implementation, focused tests, and related checks.
+- High risk: authentication, authorization, money movement, integrations, asynchronous processing, migrations, permissions, or infrastructure. Resolve blocking ambiguity, verify failure paths, and address compatibility, observability, rollout, and rollback.
+- Inspect relevant input validation, sensitive data exposure, authorization, injection, unsafe file handling, and SSRF risks. Do not expose secrets in output or logs.
+- For retryable or asynchronous work, inspect idempotency, duplicate processing, race conditions, partial failures, retries, timeouts, and consistency.
+- Use browser validation for affected frontend flows when practical, including existing end-to-end tests. Distinguish checks actually run from suggested checks. Report exact blockers and remaining risks; never claim a test or client behavior was verified without observing it.

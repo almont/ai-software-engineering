@@ -21,6 +21,8 @@ All documentation in this repository must be written in English. If a user provi
 - Agent instructions preserve the Senior Staff Engineer posture.
 - Keep `AGENTS.md` as a short Codex entry point to `CLAUDE.md`. Keep the role assignments aligned across `.claude/agents/`, `.codex/agents/`, and the usage guide. Validate discovery and delegation in each client when its CLI is available.
 - Presets include concrete focus areas and output expectations.
+- Keep the `almont` client manifests aligned on name and version, and both catalogs pointed at `plugins/almont/`. Maintain the package-local engineering reference alongside relevant canonical principle changes. Follow the [plugin validation checklist](usage.md#validate-plugin-changes); keep consumer workflows free of required setup files.
+- Keep exactly the `planning`, `refining`, and `implementing` plugin skills aligned with their documented handoffs. Verify all three load shared protections, planning/refining write only required Markdown results and necessary directories, and implementation consumes agreed problem and technical decisions. Check output paths, saved-file verification, draft status, blocked-write reporting, and preservation of existing user content.
 - Templates are copy-ready.
 - Examples reference existing files.
 - `docs/project-overview.md` reflects current repository behavior.

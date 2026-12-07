@@ -1,0 +1,28 @@
+---
+name: refining
+description: Refine an agreed software plan into a source-grounded Markdown implementation design, resolving technical decisions, contracts, tests, dependencies, and delivery risks before coding.
+---
+
+# Refine The Technical Implementation
+
+Read and follow [shared engineering guidance](../../references/engineering.md) throughout this workflow.
+
+Read the saved planning output when available and use the agreed decisions from it, conversation, or a user-supplied document. A prior command invocation is unnecessary when equivalent context is already present. If the problem, scope, or acceptance criteria are missing or materially ambiguous, ask a focused planning question before making dependent technical decisions. Do not invent a plan or expand its scope.
+
+Inspect source, existing instructions, documentation, tests, and Git state without changing application code, tests, configuration, or unrelated documentation. The required Markdown refinement is this phase's output: follow the shared output rules and the target's Git/documentation workflow before writing it. Create or update only that output and its necessary directories. Do not install dependencies or run tests/builds that write to the target. Propose any needed execution and distinguish it from checks actually performed.
+
+## Ground The Approach In The Project
+
+1. Reconcile the agreed plan with current code, architecture, interfaces, dependencies, and test conventions. Identify concrete paths and relevant callers or consumers; distinguish verified impact from inferred impact.
+2. Recommend the smallest implementation that satisfies the plan. Explain meaningful alternatives and trade-offs without introducing new layers, dependencies, or architectural migrations unnecessarily.
+3. Detail relevant behavior, interfaces and contracts, data changes or migrations, validation, error paths, and integration boundaries. Address security, authorization, reliability, compatibility, and observability in proportion to risk. For legacy or under-tested flows, define a baseline or characterization strategy.
+4. Resolve technical decisions in dependency order. Explore questions answerable from source first; for remaining decisions, ask one focused question at a time with why it matters, a recommended answer, and the consequences of alternatives. Wait for the user's answer before finalizing dependent choices; do not treat silence or recommendations as decisions.
+5. Break the approach into ordered implementation steps tied to acceptance criteria, expected files, dependencies, and verification. Identify the smallest failing behavior test or reproduction where practical, related checks and frontend validation, and rollout/rollback needs where relevant. Do not claim proposed commands or tests have run.
+
+## Deliver The Refinement
+
+Generate a Markdown file containing the result of this phase; a chat response alone does not complete `refining`. Follow the target's documentation language and path conventions or the user's requested destination. Otherwise use `docs/plans/<task-slug>/refining.md` in the same task folder as the plan. Link the planning Markdown file when it exists; if the plan was supplied only as conversation context, identify that source honestly instead of inventing a file link. Preserve unrelated files and existing user content under the shared output rules.
+
+Include the plan being refined, source-backed implementation approach and affected paths, relevant contracts and data changes, decisions and trade-offs, ordered steps and checks, risk controls, and remaining assumptions or blockers. Keep detail proportional to the task. Save the file, read it back to verify the result, and return a concise summary in the user's language with a link to the actual Markdown file. If writing is blocked, report the blocker and incomplete delivery; never claim the file was saved.
+
+If a technical choice changes the agreed behavior or scope, return that decision to the user before treating it as settled. If the user requests an interim result, save it as a draft with unresolved blockers clearly identified. Do not call the refinement agreed or ready while material decisions remain unanswered. The next phase is `implementing`; do not start coding automatically. Writing the refinement does not authorize implementation or publication.

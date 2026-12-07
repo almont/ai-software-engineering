@@ -1,8 +1,54 @@
 # AI Presets Boilerplate
 
-Reusable engineering instructions, presets, and review workflows for Claude Code and Codex, centered on one canonical `CLAUDE.md` file.
+Reusable engineering workflows for Claude Code and Codex, available as the `almont` plugin or copy-based project presets.
 
-This repository is intentionally documentation-first. It is a source of truth for agent behavior, review prompts, and reusable project setup guidance that can be copied into new projects. There is no install script, package manager, or runtime.
+This repository is intentionally documentation-first. The plugin bundles instructions and references; it has no install script, package manager, MCP server, hooks, or runtime. `CLAUDE.md` remains the canonical source for maintaining this repository and its copy-based presets.
+
+## Use The Plugin Without Project Setup
+
+Keep a checkout of this repository outside your consuming project. Install the `almont` plugin at user scope, then use its workflows in any project without copying agent instructions, presets, or configuration into it.
+
+For Claude Code, run from your shell:
+
+```powershell
+claude plugin marketplace add "C:/path/to/ai-software-engineering"
+claude plugin install almont@almont --scope user
+```
+
+In a Claude Code session opened in the consuming project:
+
+```text
+/almont:planning We need recurring payments; help clarify the problem
+/almont:refining Refine the agreed recurring payments plan technically
+/almont:implementing Implement the agreed plan and technical refinement
+```
+
+For a single session without installing, start Claude Code from the consuming project with:
+
+```powershell
+claude --plugin-dir "C:/path/to/ai-software-engineering/plugins/almont"
+```
+
+For Codex clients with plugin CLI support:
+
+First run `codex --version` and `codex plugin --help`. The installation command below was verified on `0.174.0-alpha.17`; use it only when the help lists `add`. Other versions may support marketplace registration without CLI plugin installation.
+
+From the distribution checkout containing `.agents/plugins/marketplace.json` and `plugins/almont/`, run:
+
+```sh
+codex plugin marketplace add .
+codex plugin add almont@almont
+```
+
+The checkout must exist in the same environment as the CLI. A Windows `C:/...` path is not portable to macOS, Linux, WSL, containers, or remote shells. Unpublished local changes must also be transferred before another machine can install them; cloning the published default branch does not retrieve uncommitted work.
+
+Open a fresh Codex session and select the plugin's `planning`, `refining`, or `implementing` skill using the client's skill picker. The `/almont:<verb>` examples above are Claude Code commands; Codex invocation syntax depends on the client.
+
+`planning` inspects the project and asks one focused question at a time to resolve ambiguity and build an agreed plan. `refining` turns that plan into concrete technical decisions and implementation steps. Both must save their results as Markdown files and link them in chat. Follow the target project's documentation conventions; otherwise use `docs/plans/<task-slug>/planning.md` and `docs/plans/<task-slug>/refining.md`. Their writes are limited to these deliverables and necessary directories, following existing project workflows. `implementing` executes the planned and refined scope, changing only task-related files and validating the result. All three apply the same shared engineering protections and existing project guidance. Installation writes to the client's user storage, not the consuming repository. See the [plugin usage and validation guide](docs/usage.md#plugin-workflows).
+
+Version 0.2.0 replaces `plan`, `review`, and `implement` with these three verbs; no old-command aliases are included. Refresh an installed copy through the client's plugin controls before looking for the new skills. Review presets remain available separately through optional copy-based adoption.
+
+Version 0.2.1 makes Markdown results mandatory for `planning` and `refining`. Chat summaries alone do not complete either phase; blocked writes must be reported, and interim documents must be marked as drafts.
 
 ## Purpose
 
@@ -18,7 +64,9 @@ Use this repository to standardize how AI agents work across projects:
 
 The goal is not to create a complex framework. The goal is to make agent behavior consistent, reviewable, and easy to reuse.
 
-## Agent Behavior
+## Copy-Based Preset Behavior
+
+The following guidance describes the optional copy-based setup. The plugin adapts these engineering principles while leaving project governance and documentation requirements to the consuming project.
 
 Agents using these presets should act as experienced Senior Staff Engineers. They should consider:
 
@@ -57,6 +105,9 @@ All durable repository documentation should be written in English.
   AGENTS.md
   .claude/
   .codex/
+  .claude-plugin/
+  .agents/plugins/
+  plugins/almont/
   presets/
   templates/
   examples/
@@ -68,12 +119,16 @@ All durable repository documentation should be written in English.
 - `CLAUDE.md`: canonical AI agent instructions for new repositories.
 - `AGENTS.md`: Codex entry point for the shared instructions.
 - `.claude/` and `.codex/`: native model defaults and subagent profiles.
+- `plugins/almont/`: self-contained plugin with `planning`, `refining`, and `implementing` skills and shared engineering guidance.
+- `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`: local plugin catalogs for Claude Code and Codex.
 - `presets/`: reusable review, implementation, and flow-mapping prompts.
 - `templates/`: copy-ready files, review requests, and project setup templates.
 - `examples/`: project-specific preset combinations.
 - `docs/`: usage, maintenance, project overview, and decision logs.
 
 ## How To Use In A New Project
+
+Use the plugin above for setup without companion project files. The steps below are an optional copy-based setup for teams that want to keep these instructions in their repository.
 
 1. Copy `templates/new-project-CLAUDE.md` to `CLAUDE.md` in a target repository.
 2. Configure Claude Code, Codex, or both using the [client setup guide](docs/usage.md#adopt-in-another-repository).
@@ -82,6 +137,8 @@ All durable repository documentation should be written in English.
 5. Deliver the smallest runnable end-to-end workflow for the requested outcome. Record consequential setup decisions and verify the documented setup, run, and test commands.
 
 ## Adopt These Presets With An AI Agent
+
+This optional adoption workflow adds files to the target repository. It is separate from plugin installation and is not required to use the plugin.
 
 Use this prompt from the root of the target repository. It is designed for both new and legacy projects.
 

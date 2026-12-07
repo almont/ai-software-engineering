@@ -1,0 +1,13 @@
+{
+  "name": "almont",
+  "owner": {
+    "name": "Andre Castro"
+  },
+  "plugins": [
+    {
+      "name": "almont",
+      "source": "./plugins/almont",
+      "description": "Problem clarification, technical refinement, and implementation skills."
+    }
+  ]
+}
