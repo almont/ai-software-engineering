@@ -14,7 +14,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $validator = Join-Path $repoRoot 'scripts/validate-plugin.ps1'
-$tracked = @('plugins', '.claude-plugin', '.agents', 'README.md', 'docs/usage.md', 'docs/project-overview.md')
+$tracked = @('plugins', '.claude-plugin', '.agents', 'CLAUDE.md', 'README.md', 'docs/usage.md', 'docs/project-overview.md')
 
 function Edit-File([string]$Root, [string]$Relative, [string]$Old, [string]$New) {
     $path = Join-Path $Root $Relative
@@ -71,6 +71,10 @@ $cases = @(
        Mutate = { param($r)
            $current = (Get-Content -LiteralPath (Join-Path $r 'plugins/almont/.claude-plugin/plugin.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version
            Edit-File $r 'README.md' "Version $current" 'Version 0.0.1' } },
+    @{ Name = 'engineering reference loses a principle'; Exit = 1; Match = "engineering.md no longer mentions 'SSRF'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'SSRF' 'request forgery' } },
+    @{ Name = 'CLAUDE.md loses a principle'; Exit = 1; Match = "CLAUDE.md no longer mentions 'idempotency'"
+       Mutate = { param($r) Edit-File $r 'CLAUDE.md' 'idempotency' 'repeatability' } },
     @{ Name = 'usage guide has no version note'; Exit = 1; Match = "no 'Version X.Y.Z' note"
        Mutate = { param($r) $p = Join-Path $r 'docs/usage.md'
            $t = (Get-Content -LiteralPath $p -Raw -Encoding UTF8) -replace '(?m)^Version ', 'Release '

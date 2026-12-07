@@ -49,7 +49,7 @@ All durable repository documentation must be written in English.
 - `presets/`: reusable prompts for planning, implementation, review, reliability, security, tests, and flow mapping.
 - `templates/`: copy-ready request templates, project setup files, and project overview template.
 - `examples/`: project-type examples showing which presets and templates to combine.
-- `scripts/validate-plugin.ps1`: PowerShell structural validation for the `almont` manifests, catalogs, skills, and documented version notes.
+- `scripts/validate-plugin.ps1`: PowerShell structural validation for the `almont` manifests, catalogs, skills, documented version notes, and key principles shared with `CLAUDE.md`.
 - `scripts/test-validate-plugin.ps1`: behavior tests for the validation script, run against a temporary copy.
 - `docs/`: usage, maintenance, project overview, and decision logs.
 
