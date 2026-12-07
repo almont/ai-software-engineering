@@ -137,12 +137,15 @@ Start either client at the repository root. Claude Code reads `CLAUDE.md` direct
 
 | Role | Claude Code profile and settings | Codex profile and settings |
 | --- | --- | --- |
-| Primary agent | Sonnet (`sonnet`), medium | GPT-6.1 Sol (`gpt-6.1-sol`), medium |
+| Primary agent | Sonnet (`sonnet`), low | GPT-6.1 Sol (`gpt-6.1-sol`), medium |
 | Explorer | `project-explorer`: Haiku, low | `project_explorer`: GPT-6 Luna, high |
 | Implementer | `project-implementer`: Sonnet, medium | `project_implementer`: GPT-6.1 Sol, medium |
 | Validator | `project-validator`: Haiku, low | `project_validator`: GPT-6.1 Sol, low |
 | Reviewer | `project-reviewer`: Sonnet, medium | `project_reviewer`: GPT-6.1 Sol, medium |
 | Critical reviewer | `project-critical-reviewer`: Opus, high | `project_critical_reviewer`: GPT-6.1 Sol, high |
+| Git operator | `project-git`: Haiku, low | Not configured (Claude Code only) |
+| Docs writer | `project-docs`: Haiku, medium | Not configured (Claude Code only) |
+| Test writer | `project-test-writer`: Sonnet, medium | Not configured (Claude Code only) |
 
 The [shared workflow](../CLAUDE.md#parallel-agent-workflow) delegates at least one bounded assignment per task request and allows a second for independent work. Claude Code settings set the Agent tool's concurrency limit to two and disable nested delegation. Codex settings cap concurrent subagent threads at two, and its role instructions prevent nested delegation. The configured models are defaults. Claude aliases can resolve to different model versions and effort support can vary by provider. Use available equivalents if a model or effort is unavailable. See [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) and [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents).
 
