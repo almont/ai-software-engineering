@@ -23,6 +23,10 @@ Agents should calibrate rigor to risk: documentation-only changes need lightweig
 
 For existing or legacy repositories, prefer the README's agent-driven adoption prompt. It instructs the agent to inspect the target repository first, preserve project-specific guidance, copy `presets/` and `templates/` completely, merge instruction files into `CLAUDE.md` without relevance filtering, merge duplicate content conservatively, and avoid blind overwrites.
 
+## Starting An Implementation
+
+Follow [the Git branch and pull request workflow](../CLAUDE.md#git-branch-and-pull-request-workflow) before editing tracked files. New implementations start on a dedicated branch from a verified remote base. Continue existing work on its task branch.
+
 ## New Feature Planning
 
 1. Use `templates/new-feature-request.md` to describe the feature request.
