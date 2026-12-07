@@ -17,7 +17,7 @@ Agents should calibrate rigor to risk: documentation-only changes need lightweig
 ## New Project Setup
 
 1. Copy `templates/new-project-CLAUDE.md` into the target repository as `CLAUDE.md`.
-2. Configure or prompt AI tools that do not discover `CLAUDE.md` automatically to read it before working.
+2. Follow [client setup](#adopt-in-another-repository) for Claude Code, Codex, or both.
 3. Copy `presets/` and `templates/` completely into the target repository, preserving every file and subdirectory.
 4. Copy `templates/project-overview.md` to `docs/project-overview.md` if the target repository does not already have a project overview.
 
@@ -35,6 +35,32 @@ Follow [the Git branch and pull request workflow](../CLAUDE.md#git-branch-and-pu
 4. Review scope, trade-offs, security, reliability, observability, test coverage, rollout, and rollback before implementation starts.
 5. Use `presets/test-driven-implementation.md` for behavior-changing implementation work where automated tests are practical.
 6. Use `presets/implementation-guidelines.md` when the feature is ready to build.
+
+## Parallel Agents In Claude Code And Codex
+
+Start either client at the repository root. Claude Code reads `CLAUDE.md` directly and loads `.claude/settings.json` and the agents in `.claude/agents/`. Codex reads `AGENTS.md`, which directs it to the same `CLAUDE.md`, and loads `.codex/config.toml` and the agents in `.codex/agents/` in a trusted project.
+
+| Role | Claude Code profile and settings | Codex profile and settings |
+| --- | --- | --- |
+| Primary agent | Sonnet (`sonnet`), medium | GPT-6.2 Sol (`gpt-6.2-sol`), medium |
+| Explorer | `project-explorer`: Haiku, low | `project_explorer`: GPT-6 Luna, high |
+| Implementer | `project-implementer`: Sonnet, medium | `project_implementer`: GPT-6.2 Sol, medium |
+| Validator | `project-validator`: Haiku, low | `project_validator`: GPT-6.2 Sol, low |
+| Reviewer | `project-reviewer`: Sonnet, medium | `project_reviewer`: GPT-6.2 Sol, medium |
+| Critical reviewer | `project-critical-reviewer`: Opus, high | `project_critical_reviewer`: GPT-6.2 Astra, high |
+
+The [shared workflow](../CLAUDE.md#parallel-agent-workflow) delegates at least one bounded assignment per task request and allows a second for independent work. Claude Code settings set the Agent tool's concurrency limit to two and disable nested delegation. Codex settings cap concurrent subagent threads at two, and its role instructions prevent nested delegation. The configured models are defaults. Claude aliases can resolve to different model versions and effort support can vary by provider. Use available equivalents if a model or effort is unavailable. See [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) and [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+
+### Adopt In Another Repository
+
+1. Install or merge the shared instructions and presets using the README's adoption workflow. The new-project template already includes the shared delegation rules.
+2. For Claude Code, merge the model, effort, and subagent settings from `.claude/settings.json` and copy or reconcile the profiles under `.claude/agents/`.
+3. For Codex, copy the root `AGENTS.md` when missing or add its entry-point instructions to the existing file. Merge `.codex/config.toml` and copy or reconcile the profiles under `.codex/agents/`.
+4. Preserve existing local guidance, profile customizations, and permission settings. Report unresolved collisions and leave those paths for reconciliation.
+
+### Verify Both Clients
+
+Open a fresh session in each configured client. Ask for a read-only check, such as “Tell me the current Git branch.” Confirm a subagent appears before the final answer. Then ask for two independent read-only checks and verify both finish. In Claude Code, use `/agents` to verify discovery and `/tasks` to check the model and effort. In Codex, use `/subagents` in the CLI or the subagent activity in the app.
 
 ## Choosing Presets
 

@@ -3,6 +3,7 @@
 Recommended files to copy:
 
 - `templates/new-project-CLAUDE.md` to `CLAUDE.md`.
+- The native settings and profiles for [Claude Code or Codex](../docs/usage.md#adopt-in-another-repository).
 
 Recommended presets:
 

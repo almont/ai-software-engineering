@@ -20,6 +20,14 @@ Use SOLID to evaluate the code you are already changing, not to justify broad re
 
 Use DRY to protect shared business rules, invariants, calculations, validation, policies, and workflows from drifting. Do not extract duplication just because code looks similar. Similar-looking code can represent different concepts that should evolve independently. Extract duplication when the duplicated logic represents the same business concept or rule, a change would otherwise need to be made in multiple places, the abstraction has a clear name in the project's business language, and the extraction makes the code easier to read, test, or change. Prefer explicit, readable code over clever reuse.
 
+## Parallel Agent Workflow
+
+- As the primary agent, delegate at least one bounded part of every user request that requires work, including read-only questions and small tasks. Group related commands within the assignment. As a subagent, complete the assignment directly.
+- Use one subagent for a small task and at most two active subagents. Run a second subagent in parallel only for independent work with separate outputs. Give each subagent the question, relevant files, and expected evidence.
+- Choose the explorer for facts, implementer for scoped edits, validator for known checks, reviewer for independent review, and critical reviewer for complex investigations or high-risk changes. In Claude Code, select the matching `project-*` profile from `.claude/agents/`. In Codex, select the matching `project_*` profile from `.codex/agents/`.
+- Before assigning edits, prepare the task branch under the Git workflow. Assign each edited file to one agent at a time. The primary agent integrates and validates the result and controls branch changes and publication. Ask subagents for concise findings, validation, and blockers.
+- If a configured profile is unavailable, delegate with an available equivalent. If delegation itself is unavailable, tell the user before proceeding without a subagent.
+
 ## Git Branch and Pull Request Workflow
 
 Apply this workflow to every new implementation that adds, changes, or removes repository files, including documentation and configuration. Planning and read-only reviews can stay on the current branch.

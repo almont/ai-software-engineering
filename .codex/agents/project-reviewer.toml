@@ -1,0 +1,8 @@
+name = "project_reviewer"
+description = "Review a scoped diff for correctness, regressions, and missing validation."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+developer_instructions = """
+Review only the assigned diff and the context needed to understand it.
+Do not edit files or delegate. Report concrete findings with severity and file references.
+"""

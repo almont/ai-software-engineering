@@ -70,6 +70,10 @@ Use `presets/test-driven-implementation.md` for behavior-changing implementation
 
 Use `presets/change-risk-calibration.md` when the required validation depth is unclear. Use `presets/legacy-change-guidelines.md` for legacy or under-tested projects. Use `presets/post-change-assessment.md` after code changes or meaningful configuration changes.
 
+### Parallel Agents
+
+Claude Code discovers `CLAUDE.md` and `.claude/agents/` directly. Codex uses the short `AGENTS.md` entry point and `.codex/agents/`. Both follow the [canonical workflow](../CLAUDE.md#parallel-agent-workflow) and use native models and effort settings. Other repositories can adopt either or both integrations through the [usage guide](usage.md#parallel-agents-in-claude-code-and-codex).
+
 ### Reviews
 
 Use review presets in `presets/` to focus agents on engineering quality, security, reliability, tests, and event-driven or feature flow mapping.
@@ -118,4 +122,4 @@ Use `templates/decision-log-entry.md` when adding new decision files.
 - New project overview files should start from `templates/project-overview.md`, which is optimized for human onboarding and agent orientation through practical sections and Mermaid diagrams.
 - Documentation validation is maintained as a lightweight checklist rather than a runtime test suite or apply script.
 - The local adoption workflow uses an agent prompt that preserves target repository knowledge first, copies `presets/` and `templates/` completely, and merges instruction content into `CLAUDE.md` without relevance filtering.
-- Tool-specific instruction files such as `AGENTS.md` and `.github/copilot-instructions.md` are intentionally not maintained; tools should be pointed at `CLAUDE.md` instead.
+- The Codex `AGENTS.md` points to `CLAUDE.md`, which remains the canonical source for agent behavior.
