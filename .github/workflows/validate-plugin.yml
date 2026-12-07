@@ -19,3 +19,6 @@ jobs:
       - name: Validate almont plugin structure
         shell: powershell
         run: ./scripts/validate-plugin.ps1
+      - name: Test the validation script
+        shell: powershell
+        run: ./scripts/test-validate-plugin.ps1

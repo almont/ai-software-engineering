@@ -49,7 +49,8 @@ All durable repository documentation must be written in English.
 - `presets/`: reusable prompts for planning, implementation, review, reliability, security, tests, and flow mapping.
 - `templates/`: copy-ready request templates, project setup files, and project overview template.
 - `examples/`: project-type examples showing which presets and templates to combine.
-- `scripts/validate-plugin.ps1`: PowerShell structural validation for the `almont` manifests, catalogs, and skills.
+- `scripts/validate-plugin.ps1`: PowerShell structural validation for the `almont` manifests, catalogs, skills, and documented version notes.
+- `scripts/test-validate-plugin.ps1`: behavior tests for the validation script, run against a temporary copy.
 - `docs/`: usage, maintenance, project overview, and decision logs.
 
 ## Main Workflows
@@ -122,7 +123,7 @@ Use `templates/decision-log-entry.md` when adding new decision files.
 
 ## Current Design Decisions
 
-- The repository is documentation-first. Its only script is `scripts/validate-plugin.ps1`, a structural check for the `almont` plugin package.
+- The repository is documentation-first. Its only scripts are `scripts/validate-plugin.ps1`, a structural check for the `almont` plugin package, and the tests for that check.
 - The primary no-copy distribution is the `almont` plugin, installed in client user storage with no companion files required in consuming repositories.
 - Plugin `planning` and `refining` generate Markdown results and link them in chat; `implementing` executes the agreed plan and technical refinement with task-related changes. Every phase follows shared protections and existing consumer guidance without bootstrapping this repository's governance there.
 - `CLAUDE.md` is the canonical source for agent behavior across AI tools.
