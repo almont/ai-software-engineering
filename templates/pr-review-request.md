@@ -2,6 +2,8 @@
 
 Review this PR as a Senior Staff Engineer.
 
+For a handoff between Claude Code and Codex, record the task branch and exact commit SHA, the scope and acceptance criteria, the checks run and their results, and any open risks or questions. Specify whether the receiving client should only review or also take over edits on the task branch.
+
 Focus on:
 
 - Code quality.

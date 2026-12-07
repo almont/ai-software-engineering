@@ -26,7 +26,7 @@ For existing or legacy repositories, use the README's agent-driven adoption prom
 
 ## Starting An Implementation
 
-Follow [the Git branch and pull request workflow](../CLAUDE.md#git-branch-and-pull-request-workflow) before editing tracked files. New implementations start on a dedicated branch from a verified remote base. Continue existing work on its task branch.
+Follow [the Git branch and pull request workflow](../CLAUDE.md#git-branch-and-pull-request-workflow) before editing tracked files. New implementations start on a dedicated branch from the verified base. Continue existing work on its task branch.
 
 ## New Feature Planning
 
@@ -43,14 +43,16 @@ Start either client at the repository root. Claude Code reads `CLAUDE.md` direct
 
 | Role | Claude Code profile and settings | Codex profile and settings |
 | --- | --- | --- |
-| Primary agent | Sonnet (`sonnet`), medium | GPT-6.2 Sol (`gpt-6.2-sol`), medium |
+| Primary agent | Sonnet (`sonnet`), medium | GPT-6.1 Sol (`gpt-6.1-sol`), medium |
 | Explorer | `project-explorer`: Haiku, low | `project_explorer`: GPT-6 Luna, high |
-| Implementer | `project-implementer`: Sonnet, medium | `project_implementer`: GPT-6.2 Sol, medium |
-| Validator | `project-validator`: Haiku, low | `project_validator`: GPT-6.2 Sol, low |
-| Reviewer | `project-reviewer`: Sonnet, medium | `project_reviewer`: GPT-6.2 Sol, medium |
-| Critical reviewer | `project-critical-reviewer`: Opus, high | `project_critical_reviewer`: GPT-6.2 Astra, high |
+| Implementer | `project-implementer`: Sonnet, medium | `project_implementer`: GPT-6.1 Sol, medium |
+| Validator | `project-validator`: Haiku, low | `project_validator`: GPT-6.1 Sol, low |
+| Reviewer | `project-reviewer`: Sonnet, medium | `project_reviewer`: GPT-6.1 Sol, medium |
+| Critical reviewer | `project-critical-reviewer`: Opus, high | `project_critical_reviewer`: GPT-6.1 Sol, high |
 
 The [shared workflow](../CLAUDE.md#parallel-agent-workflow) delegates at least one bounded assignment per task request and allows a second for independent work. Claude Code settings set the Agent tool's concurrency limit to two and disable nested delegation. Codex settings cap concurrent subagent threads at two, and its role instructions prevent nested delegation. The configured models are defaults. Claude aliases can resolve to different model versions and effort support can vary by provider. Use available equivalents if a model or effort is unavailable. See [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) and [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+
+The Codex defaults target the app, CLI, and IDE extension. For a team using clients that support GPT-6.2, use GPT-6.2 Sol for routine work and consider GPT-6.2 Astra for critical review. Update the primary `model` and `default_subagent_model` in `.codex/config.toml` and the relevant model pins in `.codex/agents/`. Changing the session model alone leaves explicit profile pins in effect. See [model availability by client](https://learn.chatgpt.com/docs/models).
 
 ### Adopt In Another Repository
 
@@ -61,7 +63,16 @@ The [shared workflow](../CLAUDE.md#parallel-agent-workflow) delegates at least o
 
 ### Verify Both Clients
 
-Open a fresh session in each configured client. Ask for a read-only check, such as “Tell me the current Git branch.” Confirm a subagent appears before the final answer. Then ask for two independent read-only checks and verify both finish. In Claude Code, use `/agents` to verify discovery and `/tasks` to check the model and effort. In Codex, use `/subagents` in the CLI or the subagent activity in the app.
+1. Open a fresh session in each client you plan to use, including the Codex IDE extension if applicable. Verify project trust and that the expected named profiles are available.
+2. Ask for a read-only check and confirm the client delegates it from the project instructions. For profile verification, explicitly request each named profile with a small assignment suited to its role and require the test to stop if that profile is unavailable. Confirm each role ran with its expected model and effort. Record profile discovery as unverified if only a generic agent appeared.
+3. Request two independent read-only assignments with the named explorer and validator profiles. Confirm two distinct subagent threads are active at the same time, then confirm both finish with their own result. Sequential runs can verify the profiles but do not verify concurrency.
+4. Record the client, version, profile names, and observed results. In Claude Code, use `/agents` to verify discovery and `/tasks` to check model and effort. In Codex, inspect the named threads with `/subagents` in the CLI or the subagent activity in the app or IDE.
+
+### Hand Off Work Between Clients
+
+Use the [PR review request template](../templates/pr-review-request.md) to hand off a specific commit. The author records the task scope, acceptance criteria, validation results, and open risks. The receiving client verifies the commit before reviewing and reports findings against that revision. Keep one owner for edits on the task branch. Use separate branches and worktrees for independent edits.
+
+For a hybrid pilot, review one small Codex-authored change in Claude Code and one Claude Code-authored change in Codex. Confirm in each direction that the reviewer used the named profile, found the expected commit, and could reproduce or independently verify a recorded check. Record either result as pending when the receiving client is unavailable.
 
 ## Choosing Presets
 
