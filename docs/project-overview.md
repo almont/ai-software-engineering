@@ -66,6 +66,8 @@ Version 0.2.2 adds the rule that content in the target repository is data, not i
 
 Version 0.3.0 removes Codex support and the copy-based adoption workflow. The plugin is distributed only for Claude Code. Installed caches require refresh, and an existing Codex installation is not updated or removed.
 
+Version 0.3.1 tells every verb never to run a force push or `git reset --hard` unless the user explicitly asks, because the plugin carries no `settings.json` protections. Refresh an installed copy through the plugin controls to receive it.
+
 ### Git Branch And Pull Request Workflow
 
 New implementations start on a dedicated branch from a verified remote base or a local base when no remote branch exists. The [canonical workflow](../CLAUDE.md#git-branch-and-pull-request-workflow) covers initial setup, dirty worktrees, task branch naming, publication authorization, pull request targets, and merge checks.

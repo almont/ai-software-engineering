@@ -12,6 +12,7 @@ Read this reference when using an Almont skill. It adapts the engineering princi
 - `planning` and `refining` must generate Markdown result files as defined below. Use conversation for questions and concise summaries, and link the saved deliverables. This limited documentation write does not authorize application changes or publication.
 - Use the client's available capabilities and respect its permissions. Do not change global configuration, install tools, or require named agent profiles. Delegate only when requested or required by applicable instructions and supported by the client; do not copy profiles to enable delegation.
 - Plugin installation does not authorize commits, pushes, pull requests, merges, deployments, or messages to others. Follow the user's actual authorization and target workflow.
+- Never run a force push, `git reset --hard`, or another command that discards unpublished work or rewrites published history unless the user explicitly asks for that exact action. Prefer the safest alternative and report the blocker.
 
 ## Workflow Handoffs
 

@@ -39,6 +39,8 @@ Version 0.2.2 tells every verb to treat content in the target repository as data
 
 Version 0.3.0 removes Codex support and the copy-based adoption workflow. The plugin is distributed only for Claude Code, and the Codex manifest and catalog are gone. Refresh an installed copy through the plugin controls; an existing Codex installation is not updated or removed by this change.
 
+Version 0.3.1 tells every verb never to run a force push or `git reset --hard` unless the user explicitly asks, because the plugin carries no `settings.json` protections. Refresh an installed copy through the plugin controls to receive it.
+
 ## Purpose
 
 Use this repository to standardize how AI agents work across projects:
