@@ -154,3 +154,12 @@ Suggested slices (reviewable stack): slice 1 = validator, tests, skill, and shar
 - Assumption: `gh` is authenticated in the consumer's environment; otherwise the user supplies a branch or range (R4).
 - Assumption: the exact guarded sentences are finalized during implementation and mirrored in the validator and tests.
 - No blocking questions remain.
+
+## Deviations After Independent Review
+
+An independent review of the first slice changed the shipped skill relative to this refinement. These notes supersede the matching text above.
+
+- R1: if `review.md` already exists and is untracked or has uncommitted changes, the skill asks the user before replacing it, instead of stopping.
+- R2 and Risk Controls: the pull request head is fetched and verified against its `headRefOid` before the worktree is created; cross-repository or untrusted pull requests need the user's confirmation before any of their code runs; a failed worktree removal is reported and pruned, never replaced by deleting other paths.
+- R4: the walk down the stack uses `gh pr list --state all --head <baseRefName>`, and a pull request closed without merging in the middle of the stack is brought to the user.
+- The plan files may be read from the top pull request head when they are absent from the working tree.
