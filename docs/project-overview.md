@@ -68,6 +68,8 @@ Version 0.3.0 removes Codex support and the copy-based adoption workflow. The pl
 
 Version 0.3.1 tells every verb never to run a force push or `git reset --hard` unless the user explicitly asks, because the plugin carries no `settings.json` protections. Refresh an installed copy through the plugin controls to receive it.
 
+Version 0.4.0 makes every verb dispatch independent subagents in parallel for independent, bounded tasks, passing an explicit model and effort from a table in the shared reference. The plugin sets no concurrency cap; a target's own limits apply. Refresh an installed copy through the plugin controls to receive it.
+
 ### Git Branch And Pull Request Workflow
 
 New implementations start on a dedicated branch from a verified remote base or a local base when no remote branch exists. The [canonical workflow](../CLAUDE.md#git-branch-and-pull-request-workflow) covers initial setup, dirty worktrees, task branch naming, publication authorization, pull request targets, and merge checks.
@@ -85,6 +87,7 @@ Use `presets/change-risk-calibration.md` when the required validation depth is u
 ### Parallel Agents
 
 Claude Code discovers `CLAUDE.md` and `.claude/agents/` directly and follows the [canonical workflow](../CLAUDE.md#parallel-agent-workflow) with native models and effort settings. See the [usage guide](usage.md#parallel-agents-in-claude-code).
+Plugin verbs apply a separate rule: from version 0.4.0 they dispatch independent subagents in parallel with explicit model and effort from the shared reference, with no fixed cap. The cap of two and the profiles in `.claude/agents/` govern only this repository.
 
 ### Reviews
 

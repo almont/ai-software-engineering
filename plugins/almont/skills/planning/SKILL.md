@@ -19,6 +19,10 @@ Inspect source, existing instructions, documentation, tests, and Git state witho
 4. Wait for the user's answer before resolving a decision that depends on it. A recommendation, silence, or elapsed time is not an answer or approval. Continue independent read-only investigation where useful; do not invent decisions or repeat answered questions.
 5. Continue until material ambiguity about the problem and scope is resolved. If answers are already available, use them without manufacturing questions. Surface consequential trade-offs and risks without prescribing detailed implementation prematurely.
 
+## Delegate Independent Work
+
+Follow Parallel Delegation in the shared guidance. Dispatch parallel read-only subagents for independent investigation of source, documentation, tests, and Git state. Keep the questions to the user, the decisions, and the plan file with the primary agent.
+
 ## Deliver The Plan
 
 Generate a Markdown file containing the result of this phase; a chat response alone does not complete `planning`. Follow the target's documentation language and path conventions or the user's requested destination. Otherwise use `docs/plans/<task-slug>/planning.md`, with a task-specific slug. Preserve unrelated files and existing user content under the shared output rules.
