@@ -29,4 +29,4 @@ Accepted
 ## Follow-Up
 
 - Confirm in a live session that the execution plan, status updates, and stacked pull requests behave as described.
-- Consider a plugin version bump so installed clients pick up the change.
+- Plugin bumped to `0.5.0` so installed clients pick up the change.
