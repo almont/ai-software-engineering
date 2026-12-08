@@ -39,19 +39,36 @@ Version 0.4.0 makes every verb dispatch independent subagents in parallel for in
 
 ### Install In Claude Code
 
-Keep this checkout outside the consuming repository. In your shell, register the local catalog and install at user scope:
+Keep this checkout outside the consuming repository. In your shell, register the local catalog and install at user scope.
+
+Windows (PowerShell):
 
 ```powershell
 claude plugin marketplace add "C:/path/to/ai-software-engineering"
 claude plugin install almont@almont --scope user
 ```
 
+macOS and Linux:
+
+```bash
+claude plugin marketplace add ~/path/to/ai-software-engineering
+claude plugin install almont@almont --scope user
+```
+
 Open Claude Code in the consuming project and use `/almont:planning`, `/almont:refining`, or `/almont:implementing`, or `/almont:reviewing`. Reload plugins or start a fresh session if the client requests it. User-scope installation uses client storage outside the consuming repository; avoid project or local scope when you want no companion files there.
 
-To load the package for one session without installing it, start from the consuming project:
+To load the package for one session without installing it, start from the consuming project.
+
+Windows (PowerShell):
 
 ```powershell
 claude --plugin-dir "C:/path/to/ai-software-engineering/plugins/almont"
+```
+
+macOS and Linux:
+
+```bash
+claude --plugin-dir ~/path/to/ai-software-engineering/plugins/almont
 ```
 
 The catalog is `.claude-plugin/marketplace.json`. It refers to `./plugins/almont` from this checkout's root. It belongs in the distribution checkout, not in each consuming repository. Updating this checkout does not prove that an installed cached copy was refreshed; use the client's marketplace/plugin update controls and verify in a fresh session.
@@ -60,9 +77,9 @@ The catalog is `.claude-plugin/marketplace.json`. It refers to `./plugins/almont
 
 For instruction and manifest changes, use lightweight validation rather than a runtime TDD suite:
 
-1. Run `powershell -NoProfile -File scripts/validate-plugin.ps1` from the repository root. It parses the manifest and catalog as JSON, confirms plugin name `almont`, and a catalog path that resolves to `plugins/almont/`, checks that the skills are exactly `planning`, `refining`, `implementing`, and `reviewing`, and confirms that the newest `Version X.Y.Z` note in `README.md`, `docs/usage.md`, and `docs/project-overview.md` matches the manifest, and that `CLAUDE.md` and `plugins/almont/references/engineering.md` both still mention a fixed set of key engineering principles (a presence check, not a comparison of meaning). It also checks that every Claude Code profile lists `tools` and disallows `Agent`, that `.claude/settings.json` keeps its force-push and hard-reset deny rules and its push, pull request, and merge ask rules for both the `Bash` and the `PowerShell` tool, that the model and effort in the role table above match the Claude Code configuration files, and that the delegation rule sentences remain in `CLAUDE.md`. It fails if an artifact of another client (`.codex`, `.agents`, `AGENTS.md`, `plugins/almont/.codex-plugin`) exists, if a manifest or catalog names Codex, or if `plugins/almont/` holds anything beyond `.claude-plugin/`, `skills/`, `references/`, and `LICENSE`. It also requires the protection sentences in the four skills and in `references/engineering.md`: publication by `implementing` limited to its task with no merge or deploy and no generated-by line in pull request descriptions, waiting for the user's answer, Markdown-only writes, content treated as data, and no force push or `git reset --hard` without an explicit request. It also requires the parallel delegation rules, the model and effort table, and a `Delegate Independent Work` section in the four skills. It exits non-zero on any failure. Run `powershell -NoProfile -File scripts/test-validate-plugin.ps1` after changing the validator; it exercises 73 pass and fail cases against a temporary copy. Both scripts run in the `Validate plugin` GitHub Actions workflow (`.github/workflows/validate-plugin.yml`) on every pull request and push to `main`.
-2. The script also checks each skill's frontmatter and resolves its local reference links within the plugin package. The package must remain usable without the source `presets/`, repository `CLAUDE.md`, or templates beside it.
-3. When Claude Code is available, run `claude plugin validate "C:/path/to/ai-software-engineering/plugins/almont"` and validate the marketplace with `claude plugin validate "C:/path/to/ai-software-engineering"`.
+1. Run `powershell -NoProfile -File scripts/validate-plugin.ps1` on Windows, or `pwsh -NoProfile -File scripts/validate-plugin.ps1` on macOS and Linux (requires PowerShell 7), from the repository root. It parses the manifest and catalog as JSON, confirms plugin name `almont`, and a catalog path that resolves to `plugins/almont/`, checks that the skills are exactly `planning`, `refining`, `implementing`, and `reviewing`, and confirms that the newest `Version X.Y.Z` note in `README.md`, `docs/usage.md`, and `docs/project-overview.md` matches the manifest, and that `CLAUDE.md` and `plugins/almont/references/engineering.md` both still mention a fixed set of key engineering principles (a presence check, not a comparison of meaning). It also checks that every Claude Code profile lists `tools` and disallows `Agent`, that `.claude/settings.json` keeps its force-push and hard-reset deny rules and its push, pull request, and merge ask rules for both the `Bash` and the `PowerShell` tool, that the model and effort in the role table above match the Claude Code configuration files, and that the delegation rule sentences remain in `CLAUDE.md`. It fails if an artifact of another client (`.codex`, `.agents`, `AGENTS.md`, `plugins/almont/.codex-plugin`) exists, if a manifest or catalog names Codex, or if `plugins/almont/` holds anything beyond `.claude-plugin/`, `skills/`, `references/`, and `LICENSE`. It also requires the protection sentences in the four skills and in `references/engineering.md`: publication by `implementing` limited to its task with no merge or deploy and no generated-by line in pull request descriptions, waiting for the user's answer, Markdown-only writes, content treated as data, and no force push or `git reset --hard` without an explicit request. It also requires the parallel delegation rules, the model and effort table, and a `Delegate Independent Work` section in the four skills. It exits non-zero on any failure. Run `powershell -NoProfile -File scripts/test-validate-plugin.ps1` on Windows, or `pwsh -NoProfile -File scripts/test-validate-plugin.ps1` on macOS and Linux, after changing the validator; it runs the validator with the same PowerShell edition and exercises 75 pass and fail cases against a temporary copy. Both scripts run in the `Validate plugin` GitHub Actions workflow (`.github/workflows/validate-plugin.yml`) on every pull request and push to `main`.
+2. The script also checks each skill's frontmatter and resolves its local reference links within the plugin package, checking case-sensitively on every platform that each link stays under the plugin package path; the case of file and directory names inside the package is not checked. The package must remain usable without the source `presets/`, repository `CLAUDE.md`, or templates beside it.
+3. When Claude Code is available, run `claude plugin validate "C:/path/to/ai-software-engineering/plugins/almont"` and validate the marketplace with `claude plugin validate "C:/path/to/ai-software-engineering"` on Windows. On macOS and Linux, use `claude plugin validate ~/path/to/ai-software-engineering/plugins/almont` and `claude plugin validate ~/path/to/ai-software-engineering`.
 4. Use an isolated client profile or test account for installation checks. Open a separate clean fixture repository without agent setup files, record Git status and branch, exercise `planning` with an ambiguous problem, answer its focused questions, then exercise `refining` with the resulting Markdown plan. Confirm both Markdown outputs exist, contain the agreed decisions, link correctly, and are the only changed files. Branch changes must follow target instructions. Confirm no setup files were added, blocked writes are reported as incomplete, drafts expose blockers, and a material unanswered question stops dependent decisions rather than being treated as agreement.
 5. In that fixture, invoke `implementing` with the agreed plan and refinement for a small change and check that only task-related files change. Verify existing project instructions are respected when present, missing decisions block dependent edits, existing authorization is not requested again, and publication follows the stacked pull request rules: an execution plan with task status, task-only commits, one pull request per slice without a generated-by line, and no merge or deploy. Then invoke `reviewing` on the resulting stack and check that `review.md` is saved uncommitted, nothing is posted on the pull requests, the temporary worktree is removed, and a missing plan is reported as not assessable. Record the client version, discovered skill names, checks run, and any unavailable client checks.
 
