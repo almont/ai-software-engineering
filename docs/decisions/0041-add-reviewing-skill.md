@@ -18,7 +18,8 @@ After `implementing` opens stacked pull requests, nothing checked that they foll
 - The review is report-only: it never comments on, approves, merges, or changes a pull request, and does not fix findings.
 - Tests run in a temporary worktree outside the repository at the verified head of the stack. The documented dependency install command may run only there; secrets, credentials, and global installs stop the run, and cross-repository or untrusted pull requests need the user's confirmation.
 - Findings are grouped as blocking, important, and minor, with a verdict per pull request and for the stack.
-- The validator expects four skills and guards the report-only, worktree, and delegation sentences; ten mutation cases cover them. Plugin version is `0.6.0`.
+- An independent review added safeguards: the pull request head is fetched and checked against its SHA, cross-repository or untrusted pull requests need confirmation, a failed worktree removal is reported and pruned without deleting other paths, and an untracked or modified `review.md` is replaced only after asking.
+- The validator expects four skills and guards the report-only, worktree, confirmation, and delegation sentences; fifteen mutation cases cover them. Plugin version is `0.6.0`.
 
 ## Consequences
 

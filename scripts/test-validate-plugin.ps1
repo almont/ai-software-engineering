@@ -168,7 +168,17 @@ $cases = @(
     @{ Name = 'reference loses the reviewing report-only rule'; Exit = 1; Match = "no longer contains the protection sentence 'never comments on, approves, merges, or changes a pull request'"
        Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'never comments on, approves, merges, or changes a pull request' 'may change a pull request' } },
     @{ Name = 'reference loses the reviewing read-only subagent rule'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'in reviewing, subagents are read-only'"
-       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'In reviewing, subagents are read-only' 'In reviewing, subagents may write' } }
+       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'In reviewing, subagents are read-only' 'In reviewing, subagents may write' } },
+    @{ Name = 'reviewing loses the untrusted pull request confirmation'; Exit = 1; Match = "no longer contains the protection sentence 'ask the user before running any of its code'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/reviewing/SKILL.md' 'ask the user before running any of its code' 'run it' } },
+    @{ Name = 'reviewing loses the worktree prune fallback'; Exit = 1; Match = "no longer contains the protection sentence 'git worktree prune'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/reviewing/SKILL.md' 'git worktree prune' 'rm -rf' } },
+    @{ Name = 'reviewing loses the review.md overwrite guard'; Exit = 1; Match = "no longer contains the protection sentence 'is untracked or has uncommitted changes'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/reviewing/SKILL.md' 'is untracked or has uncommitted changes' 'exists' } },
+    @{ Name = 'reference loses the reviewing findings-only rule'; Exit = 1; Match = "no longer contains the protection sentence 'It produces findings, not changes'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'It produces findings, not changes' 'It may change code' } },
+    @{ Name = 'reference loses the reviewing write limit'; Exit = 1; Match = "no longer contains the protection sentence 'its only other write is a temporary worktree that it removes'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'its only other write is a temporary worktree that it removes' 'it may write elsewhere' } }
 )
 
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ("validate-plugin-tests-" + [guid]::NewGuid().ToString('N'))
