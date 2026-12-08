@@ -96,7 +96,33 @@ $cases = @(
     @{ Name = 'usage guide has no version note'; Exit = 1; Match = "no 'Version X.Y.Z' note"
        Mutate = { param($r) $p = Join-Path $r 'docs/usage.md'
            $t = (Get-Content -LiteralPath $p -Raw -Encoding UTF8) -replace '(?m)^Version ', 'Release '
-           [System.IO.File]::WriteAllText($p, $t, (New-Object System.Text.UTF8Encoding($false))) } }
+           [System.IO.File]::WriteAllText($p, $t, (New-Object System.Text.UTF8Encoding($false))) } },
+    @{ Name = 'Codex directory at the repository root'; Exit = 1; Match = 'Non-Claude Code artifact present: .codex'
+       Mutate = { param($r) New-Item -ItemType Directory -Path (Join-Path $r '.codex') | Out-Null } },
+    @{ Name = 'agents directory at the repository root'; Exit = 1; Match = 'Non-Claude Code artifact present: .agents'
+       Mutate = { param($r) New-Item -ItemType Directory -Path (Join-Path $r '.agents') | Out-Null } },
+    @{ Name = 'AGENTS.md at the repository root'; Exit = 1; Match = 'Non-Claude Code artifact present: AGENTS.md'
+       Mutate = { param($r) Set-Content -LiteralPath (Join-Path $r 'AGENTS.md') -Value 'x' } },
+    @{ Name = 'Codex manifest folder inside the package'; Exit = 1; Match = 'Non-Claude Code artifact present: plugins/almont/.codex-plugin'
+       Mutate = { param($r) New-Item -ItemType Directory -Path (Join-Path $r 'plugins/almont/.codex-plugin') | Out-Null } },
+    @{ Name = 'Codex named in the plugin manifest'; Exit = 1; Match = 'plugin.json mentions another client'
+       Mutate = { param($r) Edit-File $r 'plugins/almont/.claude-plugin/plugin.json' '"description": "' '"description": "Codex ' } },
+    @{ Name = 'Codex named in the marketplace catalog'; Exit = 1; Match = 'marketplace.json mentions another client'
+       Mutate = { param($r) Edit-File $r '.claude-plugin/marketplace.json' '"description": "' '"description": "Codex ' } },
+    @{ Name = 'extra folder inside the package'; Exit = 1; Match = "'hooks' is outside the plugin package allowlist"
+       Mutate = { param($r) New-Item -ItemType Directory -Path (Join-Path $r 'plugins/almont/hooks') | Out-Null } },
+    @{ Name = 'extra file inside the package'; Exit = 1; Match = "'notes.md' is outside the plugin package allowlist"
+       Mutate = { param($r) Set-Content -LiteralPath (Join-Path $r 'plugins/almont/notes.md') -Value 'x' } },
+    @{ Name = 'reference loses the destructive Git rule'; Exit = 1; Match = "no longer contains the protection sentence 'force push'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'force push' 'forced upload' } },
+    @{ Name = 'reference loses the silence rule'; Exit = 1; Match = "no longer contains the protection sentence 'silence is not agreement'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'silence is not agreement' 'silence is fine' } },
+    @{ Name = 'planning loses the wait rule'; Exit = 1; Match = "no longer contains the protection sentence 'Wait for the user's answer'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/planning/SKILL.md' "Wait for the user's answer" 'Continue' } },
+    @{ Name = 'implementing loses the no-publish rule'; Exit = 1; Match = 'no longer contains the protection sentence ''Do not commit, push, open a pull request'
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/implementing/SKILL.md' 'Do not commit, push, open a pull request' 'Commit and push' } },
+    @{ Name = 'refining stops linking the shared reference'; Exit = 1; Match = "no longer contains the protection sentence 'references/engineering.md'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/refining/SKILL.md' '[shared engineering guidance](../../references/engineering.md)' 'shared engineering guidance' } }
 )
 
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ("validate-plugin-tests-" + [guid]::NewGuid().ToString('N'))

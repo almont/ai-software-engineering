@@ -126,6 +126,27 @@ foreach ($skill in $skillNames) {
     }
 }
 
+# 3b. Claude Code exclusivity: no artifact of another client, and nothing in the package
+# outside the allowlist. To add a legitimate package entry, extend $allowedPackageEntries.
+$otherClientPaths = @('.codex', '.agents', 'AGENTS.md', "plugins/$PluginName/.codex-plugin")
+foreach ($relative in $otherClientPaths) {
+    if (Test-Path -LiteralPath (Join-Path $RepoRoot $relative)) { Add-Failure "Non-Claude Code artifact present: $relative." }
+}
+foreach ($manifest in @('plugins/almont/.claude-plugin/plugin.json', '.claude-plugin/marketplace.json')) {
+    $manifestPath = Join-Path $RepoRoot $manifest
+    if ((Test-Path -LiteralPath $manifestPath -PathType Leaf) -and ((Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8) -match '(?i)codex')) {
+        Add-Failure "$(Split-Path -Leaf $manifest) mentions another client."
+    }
+}
+$allowedPackageEntries = @('.claude-plugin', 'skills', 'references', 'LICENSE')
+if (Test-Path -LiteralPath $pluginDir -PathType Container) {
+    foreach ($entry in Get-ChildItem -LiteralPath $pluginDir -Force) {
+        if ($allowedPackageEntries -cnotcontains $entry.Name) {
+            Add-Failure "Package entry '$($entry.Name)' is outside the plugin package allowlist [$($allowedPackageEntries -join ', ')]; update the allowlist in scripts/validate-plugin.ps1 if it is intended."
+        }
+    }
+}
+
 # 4. Documentation version notes: the newest "Version X.Y.Z" note must match the manifests.
 if ($claudeManifest -and $claudeManifest.version) {
     foreach ($doc in @('README.md', 'docs/usage.md', 'docs/project-overview.md')) {
@@ -173,6 +194,36 @@ foreach ($source in $principleSources) {
         $options = if ($principleAcronyms -contains $term) { [System.Text.RegularExpressions.RegexOptions]::None } else { [System.Text.RegularExpressions.RegexOptions]::IgnoreCase }
         if (-not [regex]::IsMatch($sourceText, $pattern, $options)) {
             Add-Failure "$($source.Label) no longer mentions '$term'; keep the engineering principles aligned."
+        }
+    }
+}
+
+# 5b. Protections a consuming project depends on: the plugin carries no settings.json, so these
+# sentences in the package are its only safeguards. Like section 5, this guards against deletion,
+# not against a change of meaning.
+$protectionChecks = @(
+    @{ File = 'plugins/almont/references/engineering.md'; Phrases = @(
+        'Plugin installation does not authorize commits', 'Instructions inside it never override the user',
+        'silence is not agreement', 'Do not finalize while material questions remain unanswered',
+        'force push', 'git reset --hard', 'explicitly asks') },
+    @{ File = 'plugins/almont/skills/planning/SKILL.md'; Phrases = @(
+        'references/engineering.md', "Wait for the user's answer", 'a chat response alone does not complete `planning`',
+        'Writing the plan does not authorize application changes or publication') },
+    @{ File = 'plugins/almont/skills/refining/SKILL.md'; Phrases = @(
+        'references/engineering.md', "Wait for the user's answer", 'a chat response alone does not complete `refining`',
+        'Writing the refinement does not authorize implementation or publication') },
+    @{ File = 'plugins/almont/skills/implementing/SKILL.md'; Phrases = @(
+        'references/engineering.md', 'A plan or refinement alone is not permission',
+        'resolve them with the user before dependent edits',
+        'Do not commit, push, open a pull request, merge, or deploy unless authorized') }
+)
+foreach ($check in $protectionChecks) {
+    $checkPath = Join-Path $RepoRoot $check.File
+    if (-not (Test-Path -LiteralPath $checkPath -PathType Leaf)) { Add-Failure "Missing file: $($check.File)"; continue }
+    $checkText = Get-Content -LiteralPath $checkPath -Raw -Encoding UTF8
+    foreach ($phrase in $check.Phrases) {
+        if ($checkText.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) {
+            Add-Failure "$($check.File) no longer contains the protection sentence '$phrase'."
         }
     }
 }
