@@ -47,8 +47,8 @@ All durable repository documentation must be written in English.
 - `.claude-plugin/marketplace.json`: Claude Code catalog for user-scope installation.
 - `presets/`: reusable prompts for planning, implementation, review, reliability, security, tests, and flow mapping.
 - `templates/`: request, review, project overview, and decision log templates.
-- `scripts/validate-plugin.ps1`: PowerShell structural validation for the `almont` manifest, catalog, skills, documented version notes, key principles shared with `CLAUDE.md`, agent profiles, permission rules, and the role table.
-- `scripts/test-validate-plugin.ps1`: behavior tests for the validation script, run against a temporary copy.
+- `scripts/validate-plugin.ps1`: PowerShell structural validation for the `almont` manifest, catalog, skills, documented version notes, key principles shared with `CLAUDE.md`, agent profiles, permission rules, and the role table. It runs under Windows PowerShell 5.1 on Windows and PowerShell 7 (`pwsh`) on macOS and Linux, and compares package paths case-sensitively on every platform.
+- `scripts/test-validate-plugin.ps1`: behavior tests for the validation script, run against a temporary copy with the same PowerShell edition that runs the tests.
 - `docs/`: usage, maintenance, project overview, and decision logs.
 
 ## Main Workflows

@@ -8,10 +8,19 @@ This repository is intentionally documentation-first. The plugin bundles instruc
 
 Keep a checkout of this repository outside your consuming project. Install the `almont` plugin at user scope, then use its workflows in any project without copying agent instructions, presets, or configuration into it.
 
-For Claude Code, run from your shell:
+For Claude Code, run from your shell.
+
+Windows (PowerShell):
 
 ```powershell
 claude plugin marketplace add "C:/path/to/ai-software-engineering"
+claude plugin install almont@almont --scope user
+```
+
+macOS and Linux:
+
+```bash
+claude plugin marketplace add ~/path/to/ai-software-engineering
 claude plugin install almont@almont --scope user
 ```
 
@@ -24,10 +33,18 @@ In a Claude Code session opened in the consuming project:
 /almont:reviewing Review the pull requests against the plan and refinement
 ```
 
-For a single session without installing, start Claude Code from the consuming project with:
+For a single session without installing, start Claude Code from the consuming project.
+
+Windows (PowerShell):
 
 ```powershell
 claude --plugin-dir "C:/path/to/ai-software-engineering/plugins/almont"
+```
+
+macOS and Linux:
+
+```bash
+claude --plugin-dir ~/path/to/ai-software-engineering/plugins/almont
 ```
 
 `planning` inspects the project and asks one focused question at a time to resolve ambiguity and build an agreed plan. `refining` turns that plan into concrete technical decisions and implementation steps. Both must save their results as Markdown files and link them in chat. Follow the target project's documentation conventions; otherwise use `docs/plans/<task-slug>/planning.md` and `docs/plans/<task-slug>/refining.md`. Their writes are limited to these deliverables and necessary directories, following existing project workflows. `implementing` executes the planned and refined scope, changing only task-related files and validating the result. `reviewing` then reviews the resulting pull request or stack against the plan and refinement, engineering practices, test results, and codebase impact, and saves `docs/plans/<task-slug>/review.md` without commenting on or changing the pull request. All four apply the same shared engineering protections and existing project guidance. Installation writes to the client's user storage, not the consuming repository. See the [plugin usage and validation guide](docs/usage.md#plugin-workflows).
