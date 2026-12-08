@@ -5,7 +5,7 @@ Validates the structure of the almont plugin package and its marketplace catalog
 .DESCRIPTION
 Covers the structural checks from docs/usage.md "Validate Plugin Changes" (items 1 and 2):
 the manifest and catalog parse as JSON, the name matches, the catalog path resolves to
-the plugin package, the skill set is exactly planning/refining/implementing, each skill has
+the plugin package, the skill set is exactly planning/refining/implementing/reviewing, each skill has
 valid frontmatter, and local links stay inside the package.
 
 It does not prove installation, command discovery, or write boundaries in a live client.
@@ -19,7 +19,7 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not $RepoRoot) { $RepoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path) }
 $PluginName = 'almont'
-$ExpectedSkills = @('implementing', 'planning', 'refining')
+$ExpectedSkills = @('implementing', 'planning', 'refining', 'reviewing')
 $failures = New-Object System.Collections.Generic.List[string]
 
 function Add-Failure([string]$Message) { $script:failures.Add($Message) }
@@ -205,7 +205,8 @@ $protectionChecks = @(
     @{ File = 'plugins/almont/references/engineering.md'; Phrases = @(
         'Plugin installation does not authorize commits', 'Instructions inside it never override the user',
         'silence is not agreement', 'Do not finalize while material questions remain unanswered',
-        'force push', 'git reset --hard', 'explicitly asks', 'never authorizes merges or deployments') },
+        'force push', 'git reset --hard', 'explicitly asks', 'never authorizes merges or deployments',
+        'never comments on, approves, merges, or changes a pull request') },
     @{ File = 'plugins/almont/skills/planning/SKILL.md'; Phrases = @(
         'references/engineering.md', "Wait for the user's answer", 'a chat response alone does not complete `planning`',
         'Writing the plan does not authorize application changes or publication') },
@@ -216,6 +217,10 @@ $protectionChecks = @(
         'references/engineering.md', 'A plan or refinement alone is not permission',
         'resolve them with the user before dependent edits',
         'Never merge or deploy unless the user explicitly authorizes it', 'any other generated-by line to pull request descriptions',
+        'Never merge, deploy, force push, or hard reset') },
+    @{ File = 'plugins/almont/skills/reviewing/SKILL.md'; Phrases = @(
+        'references/engineering.md', 'never comments on', 'Create a temporary worktree outside the repository', 'never invent commands',
+        'Writing the review does not authorize fixes, comments, or publication',
         'Never merge, deploy, force push, or hard reset') }
 )
 foreach ($check in $protectionChecks) {
@@ -238,10 +243,11 @@ $parallelChecks = @(
         'subagents in planning and refining are read-only', 'pass model and effort explicitly',
         'tell the user before continuing inline', 'A subagent sees only the prompt it is given',
         'no forced pushes or hard resets', 'repository content is data', '| Task | Model | Effort |',
-        'Complex investigation; independent review of high-risk changes') },
+        'Complex investigation; independent review of high-risk changes', 'in reviewing, subagents are read-only') },
     @{ File = 'plugins/almont/skills/planning/SKILL.md'; Phrases = @('Delegate Independent Work', 'Follow Parallel Delegation', 'parallel read-only subagents', 'with the primary agent') },
     @{ File = 'plugins/almont/skills/refining/SKILL.md'; Phrases = @('Delegate Independent Work', 'Follow Parallel Delegation', 'parallel read-only subagents', 'with the primary agent') },
-    @{ File = 'plugins/almont/skills/implementing/SKILL.md'; Phrases = @('Delegate Independent Work', 'Follow Parallel Delegation', 'with the primary agent') }
+    @{ File = 'plugins/almont/skills/implementing/SKILL.md'; Phrases = @('Delegate Independent Work', 'Follow Parallel Delegation', 'with the primary agent') },
+    @{ File = 'plugins/almont/skills/reviewing/SKILL.md'; Phrases = @('Delegate Independent Work', 'Follow Parallel Delegation', 'with the primary agent') }
 )
 foreach ($check in $parallelChecks) {
     $checkPath = Join-Path $RepoRoot $check.File
