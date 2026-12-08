@@ -36,9 +36,11 @@ $cases = @(
     @{ Name = 'Claude manifest name wrong'; Exit = 1; Match = 'Claude manifest name'
        Mutate = { param($r) Edit-File $r 'plugins/almont/.claude-plugin/plugin.json' '"name": "almont"' '"name": "other"' } },
     @{ Name = 'Claude catalog invalid JSON'; Exit = 1; Match = 'Invalid JSON'
-       Mutate = { param($r) Edit-File $r '.claude-plugin/marketplace.json' '"plugins": [' '"plugins": [,' } },
+       Mutate = { param($r) Edit-File $r '.claude-plugin/marketplace.json' '"plugins": [' '"plugins": [[' } },
     @{ Name = 'Claude catalog points elsewhere'; Exit = 1; Match = 'Claude catalog source'
        Mutate = { param($r) Edit-File $r '.claude-plugin/marketplace.json' './plugins/almont' './plugins/other' } },
+    @{ Name = 'Claude catalog path differs only in case'; Exit = 1; Match = 'does not point to plugins/almont'
+       Mutate = { param($r) Edit-File $r '.claude-plugin/marketplace.json' './plugins/almont' './Plugins/almont' } },
     @{ Name = 'Claude catalog lists another plugin'; Exit = 1; Match = "exactly one 'almont'"
        Mutate = { param($r) Edit-File $r '.claude-plugin/marketplace.json' '      "name": "almont",' '      "name": "other",' } },
     @{ Name = 'skill removed'; Exit = 1; Match = 'Skills are'
@@ -57,6 +59,8 @@ $cases = @(
        Mutate = { param($r) Add-ToSkill $r 'planning' '[x]: ./missing.md' } },
     @{ Name = 'link escapes the package'; Exit = 1; Match = 'outside the plugin package'
        Mutate = { param($r) Add-ToSkill $r 'planning' '[x](../../../README.md)' } },
+    @{ Name = 'link differs from the package path only in case'; Exit = 1; Match = 'outside the plugin package'
+       Mutate = { param($r) Add-ToSkill $r 'planning' '[x](../../../../Plugins/almont/references/engineering.md)' } },
     @{ Name = 'valid link with title passes'; Exit = 0; Match = 'validation passed'
        Mutate = { param($r) Add-ToSkill $r 'planning' '[x](../../references/engineering.md "Title")' } },
     @{ Name = 'README version note is stale'; Exit = 1; Match = 'README.md newest version note'
@@ -181,6 +185,14 @@ $cases = @(
        Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'its only other write is a temporary worktree that it removes' 'it may write elsewhere' } }
 )
 
+# Run the validator with the same PowerShell edition that runs these tests: Windows PowerShell 5.1
+# (Desktop, Windows only) or PowerShell 7 (Core, any platform). $IsWindows exists only in Core.
+$hostExe = if ($PSVersionTable.PSEdition -eq 'Core') {
+    Join-Path $PSHOME $(if ($IsWindows) { 'pwsh.exe' } else { 'pwsh' })
+} else {
+    Join-Path $PSHOME 'powershell.exe'
+}
+
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ("validate-plugin-tests-" + [guid]::NewGuid().ToString('N'))
 $failed = New-Object System.Collections.Generic.List[string]
 try {
@@ -195,7 +207,7 @@ try {
         & $case.Mutate $copy
         # Windows PowerShell 5.1 turns redirected native stderr into errors; keep them from aborting the run.
         $ErrorActionPreference = 'Continue'
-        $output = (& powershell.exe -NoProfile -File $validator -RepoRoot $copy 2>&1 | Out-String)
+        $output = (& $hostExe -NoProfile -File $validator -RepoRoot $copy 2>&1 | Out-String)
         $code = $LASTEXITCODE
         $ErrorActionPreference = 'Stop'
         if ($code -eq $case.Exit -and $output -match [regex]::Escape($case.Match)) {
