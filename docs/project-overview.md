@@ -68,6 +68,8 @@ Version 0.3.0 removes Codex support and the copy-based adoption workflow. The pl
 
 Version 0.3.1 tells every verb never to run a force push or `git reset --hard` unless the user explicitly asks, because the plugin carries no `settings.json` protections. Refresh an installed copy through the plugin controls to receive it.
 
+Version 0.5.0 makes `implementing` show an execution plan with task status, branch from verified `origin/main` without a target policy, and, on explicit invocation, commit task files, push, and open one stacked pull request per slice without a generated-by line; merge, deploy, force push, and hard reset stay forbidden. Refresh an installed copy through the plugin controls to receive it.
+
 Version 0.4.0 makes every verb dispatch independent subagents in parallel for independent, bounded tasks, passing an explicit model and effort from a table in the shared reference. The plugin sets no concurrency cap; a target's own limits apply. Refresh an installed copy through the plugin controls to receive it.
 
 ### Git Branch And Pull Request Workflow
