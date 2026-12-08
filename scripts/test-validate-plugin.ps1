@@ -122,7 +122,27 @@ $cases = @(
     @{ Name = 'implementing loses the no-publish rule'; Exit = 1; Match = 'no longer contains the protection sentence ''Do not commit, push, open a pull request'
        Mutate = { param($r) Edit-File $r 'plugins/almont/skills/implementing/SKILL.md' 'Do not commit, push, open a pull request' 'Commit and push' } },
     @{ Name = 'refining stops linking the shared reference'; Exit = 1; Match = "no longer contains the protection sentence 'references/engineering.md'"
-       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/refining/SKILL.md' '[shared engineering guidance](../../references/engineering.md)' 'shared engineering guidance' } }
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/refining/SKILL.md' '[shared engineering guidance](../../references/engineering.md)' 'shared engineering guidance' } },
+    @{ Name = 'reference loses the parallel dispatch rule'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'dispatch independent subagents in parallel'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'dispatch independent subagents in parallel' 'consider subagents' } },
+    @{ Name = 'reference loses the no-cap rule'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'limited only by the client'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'limited only by the client' 'limited to two' } },
+    @{ Name = 'reference loses the read-only subagent boundary'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'subagents in planning and refining are read-only'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'subagents in planning and refining are read-only' 'subagents may write' } },
+    @{ Name = 'reference loses the model and effort table'; Exit = 1; Match = "no longer contains the parallel delegation sentence '| Task | Model | Effort |'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' '| Task | Model | Effort |' '| Task | Notes |' } },
+    @{ Name = 'reference loses the subagent prompt rule'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'A subagent sees only the prompt it is given'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'A subagent sees only the prompt it is given' 'A subagent sees everything' } },
+    @{ Name = 'planning loses the read-only subagent instruction'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'parallel read-only subagents'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/planning/SKILL.md' 'parallel read-only subagents' 'parallel subagents' } },
+    @{ Name = 'implementing loses the primary agent duties'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'with the primary agent'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/implementing/SKILL.md' 'with the primary agent' 'with subagents' } },
+    @{ Name = 'planning loses the delegation section'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'Delegate Independent Work'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/planning/SKILL.md' 'Delegate Independent Work' 'Other' } },
+    @{ Name = 'refining loses the delegation section'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'Delegate Independent Work'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/refining/SKILL.md' 'Delegate Independent Work' 'Other' } },
+    @{ Name = 'implementing loses the delegation section'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'Delegate Independent Work'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/implementing/SKILL.md' 'Delegate Independent Work' 'Other' } }
 )
 
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ("validate-plugin-tests-" + [guid]::NewGuid().ToString('N'))

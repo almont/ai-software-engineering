@@ -15,6 +15,10 @@ Inspect applicable target instructions, architecture, relevant code and tests, e
 
 Reconcile the agreed behavior and technical approach with the current source. Briefly state acceptance criteria, expected files, implementation steps, verification, and material trade-offs. If material planning or technical decisions are missing, contradictory, or invalidated by the code, resolve them with the user before dependent edits. Use the focused questions of planning or refining as appropriate; do not silently invent requirements or substitute an unagreed approach. Continue independent work within the agreed scope when possible.
 
+## Delegate Independent Work
+
+Follow Parallel Delegation in the shared guidance. Dispatch parallel subagents for independent parts: failing tests, scoped edits on disjoint files, and known validation, then independent review after integration, using the high-risk row for high-risk changes as defined in Risk And Verification. Keep integration, final validation, and any publication with the primary agent.
+
 ## Implement And Verify
 
 1. Choose validation based on risk and the refinement. For behavior changes where practical, write or identify the smallest failing behavior test or reproduction and confirm the expected failure before editing production code.

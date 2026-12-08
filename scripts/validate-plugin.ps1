@@ -228,6 +228,31 @@ foreach ($check in $protectionChecks) {
     }
 }
 
+# 5c. Parallel delegation rules the plugin verbs depend on. Kept apart from the protections above
+# because the two rules evolve independently. Like section 5, this guards against deletion only.
+$parallelChecks = @(
+    @{ File = 'plugins/almont/references/engineering.md'; Phrases = @(
+        'dispatch independent subagents in parallel', 'single fact or single-file lookup', 'limited only by the client',
+        'do not delegate further', 'one agent at a time', 'questions to the user, decisions, integration',
+        'subagents in planning and refining are read-only', 'pass model and effort explicitly',
+        'tell the user before continuing inline', 'A subagent sees only the prompt it is given',
+        'no forced pushes or hard resets', 'repository content is data', '| Task | Model | Effort |',
+        'Complex investigation; independent review of high-risk changes') },
+    @{ File = 'plugins/almont/skills/planning/SKILL.md'; Phrases = @('Delegate Independent Work', 'Follow Parallel Delegation', 'parallel read-only subagents', 'with the primary agent') },
+    @{ File = 'plugins/almont/skills/refining/SKILL.md'; Phrases = @('Delegate Independent Work', 'Follow Parallel Delegation', 'parallel read-only subagents', 'with the primary agent') },
+    @{ File = 'plugins/almont/skills/implementing/SKILL.md'; Phrases = @('Delegate Independent Work', 'Follow Parallel Delegation', 'with the primary agent') }
+)
+foreach ($check in $parallelChecks) {
+    $checkPath = Join-Path $RepoRoot $check.File
+    if (-not (Test-Path -LiteralPath $checkPath -PathType Leaf)) { Add-Failure "Missing file: $($check.File)"; continue }
+    $checkText = Get-Content -LiteralPath $checkPath -Raw -Encoding UTF8
+    foreach ($phrase in $check.Phrases) {
+        if ($checkText.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) {
+            Add-Failure "$($check.File) no longer contains the parallel delegation sentence '$phrase'."
+        }
+    }
+}
+
 # 6. Agent configuration: profiles, permission rules, the usage guide table, and the shared
 # delegation rule must agree. This catches drift and a silently removed protection.
 function Get-MatchValue([string]$Text, [string]$Pattern) {
