@@ -21,6 +21,7 @@ In a Claude Code session opened in the consuming project:
 /almont:planning We need recurring payments; help clarify the problem
 /almont:refining Refine the agreed recurring payments plan technically
 /almont:implementing Implement the agreed plan and technical refinement
+/almont:reviewing Review the pull requests against the plan and refinement
 ```
 
 For a single session without installing, start Claude Code from the consuming project with:
@@ -29,7 +30,7 @@ For a single session without installing, start Claude Code from the consuming pr
 claude --plugin-dir "C:/path/to/ai-software-engineering/plugins/almont"
 ```
 
-`planning` inspects the project and asks one focused question at a time to resolve ambiguity and build an agreed plan. `refining` turns that plan into concrete technical decisions and implementation steps. Both must save their results as Markdown files and link them in chat. Follow the target project's documentation conventions; otherwise use `docs/plans/<task-slug>/planning.md` and `docs/plans/<task-slug>/refining.md`. Their writes are limited to these deliverables and necessary directories, following existing project workflows. `implementing` executes the planned and refined scope, changing only task-related files and validating the result. All three apply the same shared engineering protections and existing project guidance. Installation writes to the client's user storage, not the consuming repository. See the [plugin usage and validation guide](docs/usage.md#plugin-workflows).
+`planning` inspects the project and asks one focused question at a time to resolve ambiguity and build an agreed plan. `refining` turns that plan into concrete technical decisions and implementation steps. Both must save their results as Markdown files and link them in chat. Follow the target project's documentation conventions; otherwise use `docs/plans/<task-slug>/planning.md` and `docs/plans/<task-slug>/refining.md`. Their writes are limited to these deliverables and necessary directories, following existing project workflows. `implementing` executes the planned and refined scope, changing only task-related files and validating the result. `reviewing` then reviews the resulting pull request or stack against the plan and refinement, engineering practices, test results, and codebase impact, and saves `docs/plans/<task-slug>/review.md` without commenting on or changing the pull request. All four apply the same shared engineering protections and existing project guidance. Installation writes to the client's user storage, not the consuming repository. See the [plugin usage and validation guide](docs/usage.md#plugin-workflows).
 
 Version 0.2.0 replaces `plan`, `review`, and `implement` with these three verbs; no old-command aliases are included. Refresh an installed copy through the client's plugin controls before looking for the new skills. Review presets remain available in this repository's `presets/` directory.
 
@@ -42,6 +43,8 @@ Version 0.3.0 removes Codex support and the copy-based adoption workflow. The pl
 Version 0.3.1 tells every verb never to run a force push or `git reset --hard` unless the user explicitly asks, because the plugin carries no `settings.json` protections. Refresh an installed copy through the plugin controls to receive it.
 
 Version 0.5.0 makes `implementing` show an execution plan with task status, branch from verified `origin/main` without a target policy, and, on explicit invocation, commit task files, push, and open one stacked pull request per slice without a generated-by line; merge, deploy, force push, and hard reset stay forbidden. Refresh an installed copy through the plugin controls to receive it.
+
+Version 0.6.0 adds `reviewing`, a report-only verb that reviews the pull request or stack produced by `implementing` against the saved plan and refinement, engineering practices, test results from a temporary worktree, and codebase impact, and saves `docs/plans/<task-slug>/review.md` without committing it. It never comments on, approves, merges, or changes a pull request. Refresh an installed copy through the plugin controls to receive it.
 
 Version 0.4.0 makes every verb dispatch independent subagents in parallel for independent, bounded tasks, passing an explicit model and effort from a table in the shared reference. The plugin sets no concurrency cap; a target's own limits apply. Refresh an installed copy through the plugin controls to receive it.
 
@@ -109,7 +112,7 @@ All durable repository documentation should be written in English.
 
 - `CLAUDE.md`: canonical AI agent instructions for this repository.
 - `.claude/`: native model defaults and subagent profiles.
-- `plugins/almont/`: self-contained plugin with `planning`, `refining`, and `implementing` skills and shared engineering guidance.
+- `plugins/almont/`: self-contained plugin with `planning`, `refining`, `implementing`, and `reviewing` skills and shared engineering guidance.
 - `.claude-plugin/marketplace.json`: local plugin catalog for Claude Code.
 - `presets/`: reusable review, implementation, and flow-mapping prompts.
 - `templates/`: request, review, project overview, and decision log templates.

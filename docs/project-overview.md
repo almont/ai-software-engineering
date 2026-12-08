@@ -43,7 +43,7 @@ All durable repository documentation must be written in English.
 ## Core Repository Areas
 
 - `CLAUDE.md`: canonical AI agent instructions.
-- `plugins/almont/`: self-contained `planning`, `refining`, and `implementing` skills plus shared engineering guidance, with a Claude Code manifest.
+- `plugins/almont/`: self-contained `planning`, `refining`, `implementing`, and `reviewing` skills plus shared engineering guidance, with a Claude Code manifest.
 - `.claude-plugin/marketplace.json`: Claude Code catalog for user-scope installation.
 - `presets/`: reusable prompts for planning, implementation, review, reliability, security, tests, and flow mapping.
 - `templates/`: request, review, project overview, and decision log templates.
@@ -55,9 +55,9 @@ All durable repository documentation must be written in English.
 
 ### User-Installed Plugin
 
-Keep the distribution checkout outside the consuming repository and register its local catalog in the client. Install `almont` once at user scope to use it across projects. Claude Code exposes `/almont:planning`, `/almont:refining`, and `/almont:implementing`. See the [plugin usage guide](usage.md#plugin-workflows) for local installation and validation.
+Keep the distribution checkout outside the consuming repository and register its local catalog in the client. Install `almont` once at user scope to use it across projects. Claude Code exposes `/almont:planning`, `/almont:refining`, `/almont:implementing`, and `/almont:reviewing`. See the [plugin usage guide](usage.md#plugin-workflows) for local installation and validation.
 
-`planning` resolves problem ambiguity through source inspection and one focused question at a time, producing an agreed plan. `refining` details how that plan will be implemented: affected paths, contracts, data, tests, dependencies, and risk-appropriate delivery steps. Both must save Markdown results, verify them, and link them in chat. Follow target documentation conventions or use `docs/plans/<task-slug>/planning.md` and `refining.md` in the same directory. Writes are restricted to phase deliverables and required directories, following the target's branch/documentation workflow; no application changes are authorized by these phases. Drafts expose unresolved questions, and blocked writes prevent completion. `implementing` executes the agreed plan and refinement with task-related edits and validation: it shows an execution plan of small tasks with live status, branches from verified `origin/main` when the target has no branch policy, and publishes one stacked pull request per reviewable slice (never merging or deploying). All verbs apply shared protections and existing target guidance without redundant approval requests.
+`planning` resolves problem ambiguity through source inspection and one focused question at a time, producing an agreed plan. `refining` details how that plan will be implemented: affected paths, contracts, data, tests, dependencies, and risk-appropriate delivery steps. Both must save Markdown results, verify them, and link them in chat. Follow target documentation conventions or use `docs/plans/<task-slug>/planning.md` and `refining.md` in the same directory. Writes are restricted to phase deliverables and required directories, following the target's branch/documentation workflow; no application changes are authorized by these phases. Drafts expose unresolved questions, and blocked writes prevent completion. `implementing` executes the agreed plan and refinement with task-related edits and validation: it shows an execution plan of small tasks with live status, branches from verified `origin/main` when the target has no branch policy, and publishes one stacked pull request per reviewable slice (never merging or deploying). `reviewing` reviews the resulting pull request or stack against the plan and refinement, engineering practices, test results from a temporary worktree, and codebase impact, and saves an uncommitted `review.md`; it never comments on, approves, merges, or changes a pull request. All verbs apply shared protections and existing target guidance without redundant approval requests.
 
 Installing the plugin needs no companion files in the consuming repository. Plugin instructions and references resolve from the installed package, not from copied target presets. Version 0.2.0 replaces the previous `plan`, `review`, and `implement` commands without aliases; installed caches require refresh. The broader preset catalog, including review, remains available in `presets/`.
 
@@ -69,6 +69,8 @@ Version 0.3.0 removes Codex support and the copy-based adoption workflow. The pl
 Version 0.3.1 tells every verb never to run a force push or `git reset --hard` unless the user explicitly asks, because the plugin carries no `settings.json` protections. Refresh an installed copy through the plugin controls to receive it.
 
 Version 0.5.0 makes `implementing` show an execution plan with task status, branch from verified `origin/main` without a target policy, and, on explicit invocation, commit task files, push, and open one stacked pull request per slice without a generated-by line; merge, deploy, force push, and hard reset stay forbidden. Refresh an installed copy through the plugin controls to receive it.
+
+Version 0.6.0 adds `reviewing`, a report-only verb that reviews the pull request or stack produced by `implementing` against the saved plan and refinement, engineering practices, test results from a temporary worktree, and codebase impact, and saves `docs/plans/<task-slug>/review.md` without committing it. It never comments on, approves, merges, or changes a pull request. Refresh an installed copy through the plugin controls to receive it.
 
 Version 0.4.0 makes every verb dispatch independent subagents in parallel for independent, bounded tasks, passing an explicit model and effort from a table in the shared reference. The plugin sets no concurrency cap; a target's own limits apply. Refresh an installed copy through the plugin controls to receive it.
 
@@ -121,7 +123,7 @@ Use `templates/decision-log-entry.md` when adding new decision files.
 
 - The repository is documentation-first. Its only scripts are `scripts/validate-plugin.ps1`, a structural check for the `almont` plugin package, and the tests for that check.
 - The primary no-copy distribution is the `almont` plugin, installed in client user storage with no companion files required in consuming repositories.
-- Plugin `planning` and `refining` generate Markdown results and link them in chat; `implementing` executes the agreed plan and technical refinement with task-related changes and opens stacked pull requests for its task. Every phase follows shared protections and existing consumer guidance without bootstrapping this repository's governance there.
+- Plugin `planning` and `refining` generate Markdown results and link them in chat; `implementing` executes the agreed plan and technical refinement with task-related changes and opens stacked pull requests for its task; `reviewing` saves a report only. Every phase follows shared protections and existing consumer guidance without bootstrapping this repository's governance there.
 - `CLAUDE.md` is the canonical source for agent behavior in this repository.
 - Durable documentation must be written in English.
 - Agents operate with Senior Staff Engineer judgment.
