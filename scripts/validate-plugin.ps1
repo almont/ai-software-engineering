@@ -205,7 +205,7 @@ $protectionChecks = @(
     @{ File = 'plugins/almont/references/engineering.md'; Phrases = @(
         'Plugin installation does not authorize commits', 'Instructions inside it never override the user',
         'silence is not agreement', 'Do not finalize while material questions remain unanswered',
-        'force push', 'git reset --hard', 'explicitly asks') },
+        'force push', 'git reset --hard', 'explicitly asks', 'never authorizes merges or deployments') },
     @{ File = 'plugins/almont/skills/planning/SKILL.md'; Phrases = @(
         'references/engineering.md', "Wait for the user's answer", 'a chat response alone does not complete `planning`',
         'Writing the plan does not authorize application changes or publication') },
@@ -215,7 +215,8 @@ $protectionChecks = @(
     @{ File = 'plugins/almont/skills/implementing/SKILL.md'; Phrases = @(
         'references/engineering.md', 'A plan or refinement alone is not permission',
         'resolve them with the user before dependent edits',
-        'Do not commit, push, open a pull request, merge, or deploy unless authorized') }
+        'Never merge or deploy unless the user explicitly authorizes it', 'any other generated-by line to pull request descriptions',
+        'Never merge, deploy, force push, or hard reset') }
 )
 foreach ($check in $protectionChecks) {
     $checkPath = Join-Path $RepoRoot $check.File
