@@ -148,7 +148,27 @@ $cases = @(
     @{ Name = 'refining loses the delegation section'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'Delegate Independent Work'"
        Mutate = { param($r) Edit-File $r 'plugins/almont/skills/refining/SKILL.md' 'Delegate Independent Work' 'Other' } },
     @{ Name = 'implementing loses the delegation section'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'Delegate Independent Work'"
-       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/implementing/SKILL.md' 'Delegate Independent Work' 'Other' } }
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/implementing/SKILL.md' 'Delegate Independent Work' 'Other' } },
+    @{ Name = 'reviewing skill removed'; Exit = 1; Match = 'Skills are'
+       Mutate = { param($r) Remove-Item -Recurse -Force (Join-Path $r 'plugins/almont/skills/reviewing') } },
+    @{ Name = 'reviewing stops linking the shared reference'; Exit = 1; Match = "no longer contains the protection sentence 'references/engineering.md'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/reviewing/SKILL.md' 'references/engineering.md' 'references/other.md' } },
+    @{ Name = 'reviewing loses the report-only rule'; Exit = 1; Match = "no longer contains the protection sentence 'never comments on'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/reviewing/SKILL.md' 'never comments on' 'may comment on' } },
+    @{ Name = 'reviewing loses the publication limits'; Exit = 1; Match = 'no longer contains the protection sentence ''Never merge, deploy, force push, or hard reset'
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/reviewing/SKILL.md' 'Never merge, deploy, force push, or hard reset' 'Merge when ready' } },
+    @{ Name = 'reviewing loses the no-authorization rule'; Exit = 1; Match = 'no longer contains the protection sentence ''Writing the review does not authorize fixes, comments, or publication'
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/reviewing/SKILL.md' 'Writing the review does not authorize fixes, comments, or publication' 'Writing the review is enough' } },
+    @{ Name = 'reviewing loses the temporary worktree rule'; Exit = 1; Match = "no longer contains the protection sentence 'Create a temporary worktree outside the repository'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/reviewing/SKILL.md' 'Create a temporary worktree outside the repository' 'Use the current checkout' } },
+    @{ Name = 'reviewing loses the no-invented-commands rule'; Exit = 1; Match = "no longer contains the protection sentence 'never invent commands'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/reviewing/SKILL.md' 'never invent commands' 'invent commands' } },
+    @{ Name = 'reviewing loses the delegation section'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'Delegate Independent Work'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/reviewing/SKILL.md' 'Delegate Independent Work' 'Other' } },
+    @{ Name = 'reference loses the reviewing report-only rule'; Exit = 1; Match = "no longer contains the protection sentence 'never comments on, approves, merges, or changes a pull request'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'never comments on, approves, merges, or changes a pull request' 'may change a pull request' } },
+    @{ Name = 'reference loses the reviewing read-only subagent rule'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'in reviewing, subagents are read-only'"
+       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'In reviewing, subagents are read-only' 'In reviewing, subagents may write' } }
 )
 
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ("validate-plugin-tests-" + [guid]::NewGuid().ToString('N'))
