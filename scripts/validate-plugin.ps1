@@ -40,7 +40,8 @@ function Read-Json([string]$Path) {
 function Test-InsideDirectory([string]$Path, [string]$Directory) {
     $full = [System.IO.Path]::GetFullPath($Path)
     $root = [System.IO.Path]::GetFullPath($Directory).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
-    return $full.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase)
+    # Case-sensitive on every platform: a path that differs only in case breaks on Linux installs.
+    return $full.StartsWith($root, [System.StringComparison]::Ordinal)
 }
 
 $RepoRoot = [System.IO.Path]::GetFullPath($RepoRoot)
@@ -73,7 +74,7 @@ foreach ($catalog in $catalogs) {
     $resolved = Join-Path $RepoRoot $source
     if (-not (Test-InsideDirectory $resolved $RepoRoot)) {
         Add-Failure "$($catalog.Label) source '$source' resolves outside the repository."
-    } elseif ([System.IO.Path]::GetFullPath($resolved).TrimEnd('\', '/') -ne [System.IO.Path]::GetFullPath($pluginDir).TrimEnd('\', '/')) {
+    } elseif ([System.IO.Path]::GetFullPath($resolved).TrimEnd('\', '/') -cne [System.IO.Path]::GetFullPath($pluginDir).TrimEnd('\', '/')) {
         Add-Failure "$($catalog.Label) source '$source' does not point to plugins/$PluginName."
     }
 }
