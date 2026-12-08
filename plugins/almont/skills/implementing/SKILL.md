@@ -11,9 +11,13 @@ Use the user's implementation request together with the agreed plan and technica
 
 ## Establish Scope
 
-Inspect applicable target instructions, architecture, relevant code and tests, existing development commands, and Git state. Preserve existing user changes. Follow the target's branch/worktree rules and the current task branch; do not switch branches over local changes. If there is no target branch policy, use the current working branch without inventing one. Report environmental blockers before taking a dependent action.
+Inspect applicable target instructions, architecture, relevant code and tests, existing development commands, and Git state. Preserve existing user changes. Follow the target's branch/worktree rules and the current task branch; do not switch branches over local changes. If the current branch already belongs to this task, continue on it. Otherwise, with no target branch policy and a clean tree, fetch `main` from `origin`, verify `origin/main` matches the fetched revision, and create `<type>/<slug>` from it with `git switch --no-track -c`; if `main` is absent, use the verified remote default and tell the user. If there are local changes or no `origin`, report the blocker instead of switching. Report environmental blockers before taking a dependent action.
 
 Reconcile the agreed behavior and technical approach with the current source. Briefly state acceptance criteria, expected files, implementation steps, verification, and material trade-offs. If material planning or technical decisions are missing, contradictory, or invalidated by the code, resolve them with the user before dependent edits. Use the focused questions of planning or refining as appropriate; do not silently invent requirements or substitute an unagreed approach. Continue independent work within the agreed scope when possible.
+
+## Plan The Execution
+
+Break the work into small, independently verifiable tasks and group them into reviewable slices: one behavior or concern each, independently testable, with a small diff. A small change is one slice. Show the execution plan (slices, their tasks, and each task's verification) before editing, and update each task's status (pending, in progress, done, blocked) as work proceeds, using the client's task list when available and the chat otherwise.
 
 ## Delegate Independent Work
 
@@ -30,4 +34,8 @@ Follow Parallel Delegation in the shared guidance. Dispatch parallel subagents f
 
 Modify only code, tests, and documentation needed for the requested task or existing target instructions. Do not add plugin setup, instruction files, copied presets, agent profiles, mandatory decision logs, or missing overviews just because the skill is running. Do not edit the installed plugin to complete a consuming project's task.
 
-Finish in the user's language with what changed and why, main files, tests or reproductions actually run and their results, any TDD exception, security/reliability assessment, deviations from the refinement and how they were resolved, and remaining blockers or risks. Distinguish passing checks from checks that could not run. Do not commit, push, open a pull request, merge, or deploy unless authorized.
+## Publish Stacked Pull Requests
+
+When the user explicitly invokes `implementing`, that authorizes commits, pushes of its task branches, and opening pull requests for this task only, unless the user or the target's instructions restrict publication. Give each slice its own branch and pull request: create slice branches as `<type>/<slug>-<n>`, the first from the base branch and each later one from the previous slice's branch, which its pull request targets. Stage and commit only files changed for this task; never commit pre-existing user changes. Before each push, verify the branch, its base, and that no task changes remain uncommitted; if unrelated changes block this, report the blocker. When a lower slice changes, merge its branch into the upper ones instead of rebasing. Write each pull request body with a summary, the slice's position and merge order, and validation completed and pending. Do not add the `🤖 Generated with Claude Code` line or any other generated-by line to pull request descriptions. Do not request reviewers or mention people. Pushing may start CI; report it. Never merge, deploy, force push, or hard reset.
+
+Finish in the user's language with what changed and why, main files, tests or reproductions actually run and their results, any TDD exception, security/reliability assessment, deviations from the refinement and how they were resolved, remaining blockers or risks, and the pull request links in stack order. Distinguish passing checks from checks that could not run. Never merge or deploy unless the user explicitly authorizes it in a separate request.

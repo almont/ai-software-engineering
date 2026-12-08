@@ -119,8 +119,14 @@ $cases = @(
        Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'silence is not agreement' 'silence is fine' } },
     @{ Name = 'planning loses the wait rule'; Exit = 1; Match = "no longer contains the protection sentence 'Wait for the user's answer'"
        Mutate = { param($r) Edit-File $r 'plugins/almont/skills/planning/SKILL.md' "Wait for the user's answer" 'Continue' } },
-    @{ Name = 'implementing loses the no-publish rule'; Exit = 1; Match = 'no longer contains the protection sentence ''Do not commit, push, open a pull request'
-       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/implementing/SKILL.md' 'Do not commit, push, open a pull request' 'Commit and push' } },
+    @{ Name = 'implementing loses the no-merge rule'; Exit = 1; Match = 'no longer contains the protection sentence ''Never merge or deploy unless'
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/implementing/SKILL.md' 'Never merge or deploy unless' 'Merge and deploy unless' } },
+    @{ Name = 'implementing loses the no-attribution rule'; Exit = 1; Match = 'no longer contains the protection sentence ''any other generated-by line'
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/implementing/SKILL.md' 'any other generated-by line' 'a generated-by line' } },
+    @{ Name = 'implementing loses the publication limits'; Exit = 1; Match = 'no longer contains the protection sentence ''Never merge, deploy, force push, or hard reset'
+       Mutate = { param($r) Edit-File $r 'plugins/almont/skills/implementing/SKILL.md' 'Never merge, deploy, force push, or hard reset' 'Merge when ready' } },
+    @{ Name = 'reference loses the no-merge authorization limit'; Exit = 1; Match = 'no longer contains the protection sentence ''never authorizes merges or deployments'
+       Mutate = { param($r) Edit-File $r 'plugins/almont/references/engineering.md' 'never authorizes merges or deployments' 'also authorizes merges' } },
     @{ Name = 'refining stops linking the shared reference'; Exit = 1; Match = "no longer contains the protection sentence 'references/engineering.md'"
        Mutate = { param($r) Edit-File $r 'plugins/almont/skills/refining/SKILL.md' '[shared engineering guidance](../../references/engineering.md)' 'shared engineering guidance' } },
     @{ Name = 'reference loses the parallel dispatch rule'; Exit = 1; Match = "no longer contains the parallel delegation sentence 'dispatch independent subagents in parallel'"
