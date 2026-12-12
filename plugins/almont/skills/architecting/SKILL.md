@@ -13,7 +13,7 @@ Inspect any existing source, instructions, documentation, and Git state without 
 
 ## Frame The Decisions
 
-1. Use the boundary test in the shared guidance to select the hard decisions to debate here. Also collect the cheap cross-cutting choices to record as conventions, and leave everything else to `refining`. Follow its decision order and skip areas the project does not have.
+1. Use the boundary test in the shared guidance to select the hard decisions to debate here. Also collect the cheap cross-cutting choices to record as conventions, and leave everything else to `refining`. Follow the shared guidance's decision order and skip areas the project does not have.
 2. Show the user the list, with each decision marked as hard or easy to reverse and why. Keep it as short as the project allows.
 3. In an existing project, start from its current architecture and accepted ADRs. Cover only the requested change, and include the migration path and what happens to current behavior. Do not reopen unrelated decisions.
 
