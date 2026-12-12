@@ -10,8 +10,8 @@ Keep a checkout of this repository outside your consuming project. Install the `
 
 For Claude Code, run from your shell:
 
-```powershell
-claude plugin marketplace add "C:/path/to/ai-software-engineering"
+```shell
+claude plugin marketplace add "/path/to/ai-software-engineering"
 claude plugin install almont@almont --scope user
 ```
 
@@ -19,6 +19,7 @@ In a Claude Code session opened in the consuming project:
 
 ```text
 /almont:planning We need recurring payments; help clarify the problem
+/almont:architecting Decide the architecture and stack for the new payments service
 /almont:refining Refine the agreed recurring payments plan technically
 /almont:implementing Implement the agreed plan and technical refinement
 /almont:reviewing Review the pull requests against the plan and refinement
@@ -26,11 +27,11 @@ In a Claude Code session opened in the consuming project:
 
 For a single session without installing, start Claude Code from the consuming project with:
 
-```powershell
-claude --plugin-dir "C:/path/to/ai-software-engineering/plugins/almont"
+```shell
+claude --plugin-dir "/path/to/ai-software-engineering/plugins/almont"
 ```
 
-`planning` inspects the project and asks one focused question at a time to resolve ambiguity and build an agreed plan. `refining` turns that plan into concrete technical decisions and implementation steps. Both must save their results as Markdown files and link them in chat. Follow the target project's documentation conventions; otherwise use `docs/plans/<task-slug>/planning.md` and `docs/plans/<task-slug>/refining.md`. Their writes are limited to these deliverables and necessary directories, following existing project workflows. `implementing` executes the planned and refined scope, changing only task-related files and validating the result. `reviewing` then reviews the resulting pull request or stack against the plan and refinement, engineering practices, test results, and codebase impact, and saves `docs/plans/<task-slug>/review.md` without commenting on or changing the pull request. All four apply the same shared engineering protections and existing project guidance. Installation writes to the client's user storage, not the consuming repository. See the [plugin usage and validation guide](docs/usage.md#plugin-workflows).
+`planning` inspects the project and asks one focused question at a time to resolve ambiguity and build an agreed plan. `refining` turns that plan into concrete technical decisions and implementation steps. Both must save their results as Markdown files and link them in chat. Follow the target project's documentation conventions; otherwise use `docs/plans/<task-slug>/planning.md` and `docs/plans/<task-slug>/refining.md`. Their writes are limited to these deliverables and necessary directories, following existing project workflows. `implementing` executes the planned and refined scope, changing only task-related files and validating the result. `reviewing` then reviews the resulting pull request or stack against the plan and refinement, engineering practices, test results, and codebase impact, and saves `docs/plans/<task-slug>/review.md` without commenting on or changing the pull request. `architecting` is an optional phase between `planning` and `refining`, for new projects and large architectural changes: it debates the decisions that are expensive to reverse and records them in `docs/architecture.md` and ADRs. All five apply the same shared engineering protections and existing project guidance. Installation writes to the client's user storage, not the consuming repository. See the [plugin usage and validation guide](docs/usage.md#plugin-workflows).
 
 Version 0.2.0 replaces `plan`, `review`, and `implement` with these three verbs; no old-command aliases are included. Refresh an installed copy through the client's plugin controls before looking for the new skills. Review presets remain available in this repository's `presets/` directory.
 
@@ -45,6 +46,8 @@ Version 0.3.1 tells every verb never to run a force push or `git reset --hard` u
 Version 0.5.0 makes `implementing` show an execution plan with task status, branch from verified `origin/main` without a target policy, and, on explicit invocation, commit task files, push, and open one stacked pull request per slice without a generated-by line; merge, deploy, force push, and hard reset stay forbidden. Refresh an installed copy through the plugin controls to receive it.
 
 Version 0.6.0 adds `reviewing`, a report-only verb that reviews the pull request or stack produced by `implementing` against the saved plan and refinement, engineering practices, test results from a temporary worktree, and codebase impact, and saves `docs/plans/<task-slug>/review.md` without committing it. It never comments on, approves, merges, or changes a pull request. Refresh an installed copy through the plugin controls to receive it.
+
+Version 0.7.0 adds `architecting`, which debates hard-to-reverse architecture and stack decisions with researched options and records them in `docs/architecture.md` and ADRs, and lets the other verbs work in a new project: `planning` collects quality attributes, `refining` builds on the ADRs, `implementing` bootstraps the repository and a walking skeleton, and `reviewing` checks ADR conformance. Creating a remote repository always needs its own confirmation. Refresh an installed copy through the plugin controls to receive it.
 
 Version 0.4.0 makes every verb dispatch independent subagents in parallel for independent, bounded tasks, passing an explicit model and effort from a table in the shared reference. The plugin sets no concurrency cap; a target's own limits apply. Refresh an installed copy through the plugin controls to receive it.
 
@@ -112,7 +115,7 @@ All durable repository documentation should be written in English.
 
 - `CLAUDE.md`: canonical AI agent instructions for this repository.
 - `.claude/`: native model defaults and subagent profiles.
-- `plugins/almont/`: self-contained plugin with `planning`, `refining`, `implementing`, and `reviewing` skills and shared engineering guidance.
+- `plugins/almont/`: self-contained plugin with `planning`, `architecting`, `refining`, `implementing`, and `reviewing` skills and shared engineering guidance.
 - `.claude-plugin/marketplace.json`: local plugin catalog for Claude Code.
 - `presets/`: reusable review, implementation, and flow-mapping prompts.
 - `templates/`: request, review, project overview, and decision log templates.

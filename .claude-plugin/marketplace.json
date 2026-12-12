@@ -7,7 +7,7 @@
     {
       "name": "almont",
       "source": "./plugins/almont",
-      "description": "Problem clarification, technical refinement, implementation, and pull request review skills."
+      "description": "Problem clarification, architecture decisions, technical refinement, implementation, and pull request review skills."
     }
   ]
 }
