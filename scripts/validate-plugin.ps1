@@ -24,7 +24,8 @@ if (-not $RepoRoot) { $RepoRoot = Split-Path -Parent (Split-Path -Parent $MyInvo
 $PluginName = 'almont'
 $failures = New-Object System.Collections.Generic.List[string]
 
-function Add-Failure([string]$Message) { $script:failures.Add($Message) }
+# Records a failure once, even when several rules hit the same problem.
+function Add-Failure([string]$Message) { if (-not $script:failures.Contains($Message)) { $script:failures.Add($Message) } }
 
 function Read-Json([string]$Path) {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
@@ -32,7 +33,9 @@ function Read-Json([string]$Path) {
         return $null
     }
     try {
-        return Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
+        $data = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($data -isnot [System.Management.Automation.PSCustomObject]) { throw 'expected an object' }
+        return $data
     } catch {
         Add-Failure "Invalid JSON in ${Path}: $($_.Exception.Message)"
         return $null
@@ -61,6 +64,7 @@ if (-not (Test-Path -LiteralPath $rulesPath -PathType Leaf)) {
         $fields = $line.Split("`t")
         if ($fields.Count -ne 3 -or $fields -contains '') { Add-Failure "$rulesFile row needs 3 non-empty fields: $line"; continue }
         if ($ruleKinds -cnotcontains $fields[0]) { Add-Failure "$rulesFile has an unknown kind '$($fields[0])'."; continue }
+        if (@('deny', 'ask') -ccontains $fields[0] -and $fields[1] -cne '.claude/settings.json') { Add-Failure "$rulesFile $($fields[0]) rule must name .claude/settings.json: $($fields[2])" }
         $rules.Add([pscustomobject]@{ Kind = $fields[0]; File = $fields[1]; Text = $fields[2] })
     }
     foreach ($kind in $ruleKinds) {
@@ -165,7 +169,7 @@ foreach ($manifest in @('plugins/almont/.claude-plugin/plugin.json', '.claude-pl
 $allowedPackageEntries = @('.claude-plugin', 'skills', 'references', 'LICENSE')
 if (Test-Path -LiteralPath $pluginDir -PathType Container) {
     foreach ($entry in Get-ChildItem -LiteralPath $pluginDir -Force) {
-        if ($allowedPackageEntries -cnotcontains $entry.Name) {
+        if ($entry.Name -cne '.DS_Store' -and $allowedPackageEntries -cnotcontains $entry.Name) {
             Add-Failure "Package entry '$($entry.Name)' is outside the plugin package allowlist [$($allowedPackageEntries -join ', ')]; update the allowlist in both validators if it is intended."
         }
     }

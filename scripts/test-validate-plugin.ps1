@@ -47,6 +47,7 @@ function Invoke-Mutation([string]$Root, $Case) {
                 }
                 'remove-usage-notes' { Write-Text $path ($text -replace '(?m)^Version ', 'Release ') }
                 'drop-deny-rules' { Write-Text $path ($text -creplace '(?m)^deny.*\n', '') }
+                'add-wrapped-link' { Write-Text $path ($text + "`n[x](`n./missing.md)`n") }
                 'add-unknown-kind' { Write-Text $path ($text + "other`tCLAUDE.md`ttext`n") }
                 default { throw "Unknown custom mutation '$($Case.New)'." }
             }

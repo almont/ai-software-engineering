@@ -14,9 +14,9 @@ The plugin validator and its tests existed only as Windows PowerShell scripts, a
 
 ## Decision
 
-- macOS and Linux use Bash scripts, and Windows keeps the PowerShell scripts. Both have the same checks, messages, and exit codes.
+- macOS and Linux use Bash scripts, and Windows keeps the PowerShell scripts. Both have the same checks and exit codes, with equivalent messages.
 - Guarded sentences, the skill set, and permission rules live in `scripts/plugin-rules.tsv`. Test cases live in `scripts/plugin-test-cases.tsv`. Both implementations read them, so each rule and case is written once.
-- A missing, malformed, or incomplete rules file fails validation, so it cannot disable a check silently.
+- A missing or malformed rules file, or one with no rules of a kind, fails validation. Deleting a single rule is not detected, as before; review changes to this file.
 - The Bash scripts target Bash 3.2 and tools common to BSD and GNU, and use `jq` for JSON.
 - CI keeps the Windows job and adds Linux and macOS.
 

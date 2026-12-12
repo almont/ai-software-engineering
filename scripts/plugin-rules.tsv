@@ -143,3 +143,6 @@ protection	plugins/almont/skills/implementing/SKILL.md	Stop on any other local c
 protection	plugins/almont/skills/refining/SKILL.md	Do not reopen an accepted ADR
 protection	plugins/almont/skills/planning/SKILL.md	without choosing a stack
 protection	plugins/almont/skills/reviewing/SKILL.md	contradicting an accepted ADR is a blocking finding
+protection	plugins/almont/skills/architecting/SKILL.md	This phase writes only the architecture document
+protection	plugins/almont/references/engineering.md	never for project or user details
+protection	plugins/almont/references/engineering.md	A repository whose purpose is documentation is not new
