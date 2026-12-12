@@ -19,6 +19,14 @@ Inspect source, existing instructions, documentation, tests, and Git state witho
 4. Resolve technical decisions in dependency order. Explore questions answerable from source first; for remaining decisions, ask one focused question at a time with why it matters, a recommended answer, and the consequences of alternatives. Wait for the user's answer before finalizing dependent choices; do not treat silence or recommendations as decisions.
 5. Break the approach into ordered implementation steps tied to acceptance criteria, expected files, dependencies, and verification. Identify the smallest failing behavior test or reproduction where practical, related checks and frontend validation, and rollout/rollback needs where relevant. Do not claim proposed commands or tests have run.
 
+## Build On The Architecture
+
+When the project has an architecture document or ADRs, follow the accepted ADRs and the agreed parts of the architecture, and treat open decisions in a draft as unresolved. In a new project they replace source as the basis for this phase, and the first slice is the walking skeleton defined under Greenfield Projects in the shared guidance.
+
+- Do not reopen an accepted ADR. If the refinement shows that one is wrong, stop the dependent work, explain the conflict, and return the decision to the user. Record a change through `architecting`, not here.
+- If a decision that meets the boundary test is missing, recommend `architecting` for that decision only.
+- If a new project has no architecture, say that `architecting` was skipped. If the user continues without it, resolve only the structural decisions this work cannot proceed without and record them in the refinement.
+
 ## Delegate Independent Work
 
 Follow Parallel Delegation in the shared guidance. Dispatch parallel read-only subagents for independent investigation of affected paths, callers or consumers, contracts, and test conventions. Keep the technical decisions, the questions to the user, and the refinement file with the primary agent.

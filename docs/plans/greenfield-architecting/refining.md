@@ -168,3 +168,14 @@ Live checks that are not performed are reported as pending.
 - No blocking questions remain.
 
 The next phase is `implementing`. This document does not authorize implementation or publication.
+
+## Deviations During Implementation
+
+These notes supersede the matching text above. They come from two independent reviews.
+
+- **R3:** the skill set and the permission rules also live in `scripts/plugin-rules.tsv`.
+- **R5 (narrowed):** a project is new only when the requested work is also to start building software in it. A repository whose purpose is documentation is not new.
+- **Bootstrap base:** stray files are checked before anything changes. A nested repository is brought to the user. If `origin` already has branches, its base is used and no initial commit is created. The base is pushed by commit, so it does not depend on the local branch name.
+- **Bootstrap confirmation:** it lists any existing commits that publishing `main` would expose. Publication can be resumed later after a decline.
+- **ADR review:** ADRs are read from the pull request head. A pull request cannot clear its own contradiction with an ADR the user did not accept.
+- **Length:** `implementing` (about 1,320 words) and `reviewing` (about 1,160) exceed the size range in acceptance criterion 11, because the corrections above add safeguards.
