@@ -10,7 +10,7 @@ The repository is documentation-first. It has no runtime, package manager, or in
 
 ## Agent Operating Model
 
-`CLAUDE.md` governs maintenance of this repository. The plugin's shared reference adapts its engineering principles, but does not automatically apply this repository's governance to consumers. Plugin workflows read existing target guidance; they do not create missing overview, decision-log, agent, or configuration files as a prerequisite. The exceptions are the ADRs that `architecting` produces and the files `implementing` creates when bootstrapping a new project.
+`CLAUDE.md` governs maintenance of this repository. The plugin's shared reference adapts its engineering principles, but does not automatically apply this repository's governance to consumers. Plugin workflows read existing target guidance; they do not create missing overview, decision-log, agent, or configuration files as a prerequisite. The exceptions are the architecture document and ADRs that `architecting` produces and the files `implementing` creates when bootstrapping a new project.
 
 Agents should act as experienced Senior Staff Engineers. They should optimize for:
 
