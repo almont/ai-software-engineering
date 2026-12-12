@@ -137,7 +137,7 @@ parallel	plugins/almont/skills/architecting/SKILL.md	parallel read-only subagent
 parallel	plugins/almont/skills/architecting/SKILL.md	with the primary agent
 parallel	plugins/almont/references/engineering.md	Subagents in architecting are read-only
 protection	plugins/almont/skills/implementing/SKILL.md	stating the owner, name, and visibility
-protection	plugins/almont/skills/implementing/SKILL.md	Commit only the listed phase documents
+protection	plugins/almont/skills/implementing/SKILL.md	commit only the listed phase documents
 protection	plugins/almont/skills/implementing/SKILL.md	Never change global Git configuration
 protection	plugins/almont/skills/implementing/SKILL.md	Stop on any other local change
 protection	plugins/almont/skills/refining/SKILL.md	Do not reopen an accepted ADR
@@ -146,3 +146,9 @@ protection	plugins/almont/skills/reviewing/SKILL.md	contradicting an accepted AD
 protection	plugins/almont/skills/architecting/SKILL.md	This phase writes only the architecture document
 protection	plugins/almont/references/engineering.md	never for project or user details
 protection	plugins/almont/references/engineering.md	A repository whose purpose is documentation is not new
+protection	plugins/almont/skills/implementing/SKILL.md	Use this section only when the project is new
+protection	plugins/almont/skills/implementing/SKILL.md	private by default
+protection	plugins/almont/skills/implementing/SKILL.md	Never replace an existing file
+protection	plugins/almont/skills/implementing/SKILL.md	push only the base commit
+protection	plugins/almont/skills/implementing/SKILL.md	Do not choose another owner or name
+protection	plugins/almont/skills/reviewing/SKILL.md	does not show that the user accepted it

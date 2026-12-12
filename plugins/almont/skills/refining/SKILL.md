@@ -21,9 +21,9 @@ Inspect source, existing instructions, documentation, tests, and Git state witho
 
 ## Build On The Architecture
 
-When the project has an architecture document or ADRs, follow them. In a new project they replace source as the basis for this phase, and the first slice is the walking skeleton defined under Greenfield Projects in the shared guidance.
+When the project has an architecture document or ADRs, follow the accepted ADRs and the agreed parts of the architecture, and treat open decisions in a draft as unresolved. In a new project they replace source as the basis for this phase, and the first slice is the walking skeleton defined under Greenfield Projects in the shared guidance.
 
-- Do not reopen an accepted ADR. If the refinement shows that one is wrong, stop the dependent work, explain the conflict, and return the decision to the user.
+- Do not reopen an accepted ADR. If the refinement shows that one is wrong, stop the dependent work, explain the conflict, and return the decision to the user. Record a change through `architecting`, not here.
 - If a decision that meets the boundary test is missing, recommend `architecting` for that decision only.
 - If a new project has no architecture, say that `architecting` was skipped. If the user continues without it, resolve only the structural decisions this work cannot proceed without and record them in the refinement.
 
