@@ -19,6 +19,8 @@ Inspect source, existing instructions, documentation, tests, and Git state witho
 4. Wait for the user's answer before resolving a decision that depends on it. A recommendation, silence, or elapsed time is not an answer or approval. Continue independent read-only investigation where useful; do not invent decisions or repeat answered questions.
 5. Continue until material ambiguity about the problem and scope is resolved. If answers are already available, use them without manufacturing questions. Surface consequential trade-offs and risks without prescribing detailed implementation prematurely.
 
+In a new project, as defined under Greenfield Projects in the shared guidance, also collect the quality attributes that will drive the architecture: scale, latency, cost, deadline, compliance, team skills, and hosting. Ask only about those that matter for this project, one at a time, without choosing a stack. Record a stack the user already requires as a constraint.
+
 ## Delegate Independent Work
 
 Follow Parallel Delegation in the shared guidance. Dispatch parallel read-only subagents for independent investigation of source, documentation, tests, and Git state. Keep the questions to the user, the decisions, and the plan file with the primary agent.
@@ -29,4 +31,4 @@ Generate a Markdown file containing the result of this phase; a chat response al
 
 Include the shared problem understanding, agreed scope and exclusions, desired behavior and acceptance criteria, decisions and remaining explicit assumptions, affected areas supported by source evidence, risks and constraints, and the questions or checks for technical refinement. Save the file, read it back to verify the result, and return a concise summary in the user's language with a link to the actual Markdown file. If writing is blocked, report the blocker and incomplete delivery; never claim the file was saved.
 
-If the user requests an interim result, save it as a draft with unresolved blockers clearly identified. Do not call the plan agreed or ready while material problem decisions remain unanswered. The next phase is `refining`; do not start refinement or implementation automatically. Writing the plan does not authorize application changes or publication.
+If the user requests an interim result, save it as a draft with unresolved blockers clearly identified. Do not call the plan agreed or ready while material problem decisions remain unanswered. The next phase is `refining`, or `architecting` first when structural decisions are open; name which one and why. Do not start architecture, refinement, or implementation automatically. Writing the plan does not authorize application changes or publication.

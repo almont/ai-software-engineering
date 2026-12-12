@@ -136,3 +136,10 @@ parallel	plugins/almont/skills/architecting/SKILL.md	Follow Parallel Delegation
 parallel	plugins/almont/skills/architecting/SKILL.md	parallel read-only subagents
 parallel	plugins/almont/skills/architecting/SKILL.md	with the primary agent
 parallel	plugins/almont/references/engineering.md	Subagents in architecting are read-only
+protection	plugins/almont/skills/implementing/SKILL.md	stating the owner, name, and visibility
+protection	plugins/almont/skills/implementing/SKILL.md	Commit only the listed phase documents
+protection	plugins/almont/skills/implementing/SKILL.md	Never change global Git configuration
+protection	plugins/almont/skills/implementing/SKILL.md	Stop on any other local change
+protection	plugins/almont/skills/refining/SKILL.md	Do not reopen an accepted ADR
+protection	plugins/almont/skills/planning/SKILL.md	without choosing a stack
+protection	plugins/almont/skills/reviewing/SKILL.md	contradicting an accepted ADR is a blocking finding
