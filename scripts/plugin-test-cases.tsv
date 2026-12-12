@@ -39,8 +39,8 @@ Codex directory at the repository root	1	Non-Claude Code artifact present: .code
 agents directory at the repository root	1	Non-Claude Code artifact present: .agents	mkdir	.agents	-	-
 AGENTS.md at the repository root	1	Non-Claude Code artifact present: AGENTS.md	write	AGENTS.md	-	x
 Codex manifest folder inside the package	1	Non-Claude Code artifact present: plugins/almont/.codex-plugin	mkdir	plugins/almont/.codex-plugin	-	-
-Codex named in the plugin manifest	1	plugin.json mentions another client	replace	plugins/almont/.claude-plugin/plugin.json	"description": "	"description": "Codex 
-Codex named in the marketplace catalog	1	marketplace.json mentions another client	replace	.claude-plugin/marketplace.json	"description": "	"description": "Codex 
+Codex named in the plugin manifest	1	plugin.json mentions another client	replace	plugins/almont/.claude-plugin/plugin.json	"description": "	"description": "Codex-
+Codex named in the marketplace catalog	1	marketplace.json mentions another client	replace	.claude-plugin/marketplace.json	"description": "	"description": "Codex-
 extra folder inside the package	1	'hooks' is outside the plugin package allowlist	mkdir	plugins/almont/hooks	-	-
 extra file inside the package	1	'notes.md' is outside the plugin package allowlist	write	plugins/almont/notes.md	-	x
 reference loses the destructive Git rule	1	no longer contains the protection sentence 'force push'	replace	plugins/almont/references/engineering.md	force push	forced upload
@@ -96,3 +96,8 @@ architecting loses 'Follow Parallel Delegation'	1	no longer contains the paralle
 architecting loses 'parallel read-only subagents'	1	no longer contains the parallel delegation sentence 'parallel read-only subagents'	replace	plugins/almont/skills/architecting/SKILL.md	parallel read-only subagents	removed
 architecting loses 'with the primary agent'	1	no longer contains the parallel delegation sentence 'with the primary agent'	replace	plugins/almont/skills/architecting/SKILL.md	with the primary agent	removed
 reference loses 'Subagents in architecting are read-only'	1	no longer contains the parallel delegation sentence 'Subagents in architecting are read-only'	replace	plugins/almont/references/engineering.md	Subagents in architecting are read-only	removed
+bracketed prose is not a link	0	validation passed	append	plugins/almont/skills/planning/SKILL.md	-	[Note]: this is prose
+link wrapped across lines does not resolve	1	does not resolve	custom	plugins/almont/skills/planning/SKILL.md	-	add-wrapped-link
+manifest is not a JSON object	1	Invalid JSON	write	plugins/almont/.claude-plugin/plugin.json	-	null
+permission rule names another file	1	must name .claude/settings.json	replace	scripts/plugin-rules.tsv	.claude/settings.json	nonexistent.json
+Finder metadata inside the package is ignored	0	validation passed	write	plugins/almont/.DS_Store	-	x

@@ -2,13 +2,14 @@
 # Validates the structure of the almont plugin package and its marketplace catalog on macOS and
 # Linux. Usage: validate-plugin.sh [repository-root]
 #
-# Implements the same checks, messages, and exit codes as validate-plugin.ps1, which is the Windows
+# Implements the same checks and exit codes, with equivalent messages, as validate-plugin.ps1, which is the Windows
 # version. Both read the guarded content from plugin-rules.tsv; keep the structural checks aligned.
 # It does not prove installation, command discovery, or write boundaries in a live client.
 # Requires jq. Works with Bash 3.2 and with BSD or GNU tools.
 # In pipelines, use grep -c instead of grep -q: an early exit would fail the pipe under pipefail.
 set -uo pipefail
 export LC_ALL=C
+unset CDPATH
 
 if ! command -v jq >/dev/null 2>&1; then
     echo 'Plugin validation needs jq, which was not found. Install it and run this script again.' >&2
@@ -25,7 +26,9 @@ catalog=.claude-plugin/marketplace.json
 failures=''
 failure_count=0
 
+# Records a failure once, even when several rules hit the same problem.
 fail() {
+    case "$failures" in *" - $1"$'\n'*) return ;; esac
     failures="$failures - $1"$'\n'
     failure_count=$((failure_count + 1))
 }
@@ -88,6 +91,7 @@ else
         }
         NF != 3 || $1 == "" || $2 == "" || $3 == "" { print "row needs 3 non-empty fields: " $0; next }
         !($1 in known) { print "has an unknown kind \047" $1 "\047."; next }
+        ($1 == "deny" || $1 == "ask") && $2 != ".claude/settings.json" { print $1 " rule must name .claude/settings.json: " $3 }
         { seen[$1] = 1 }
         END { for (i = 1; i <= count; i++) if (!(kinds[i] in seen)) print "has no \047" kinds[i] "\047 rule." }')
 fi
@@ -152,9 +156,9 @@ while IFS= read -r skill; do
             fail "Skill '$skill' link '$target' does not resolve."
         fi
     done < <(
-        tr -d '\r' <"$skill_file" | grep -oE '\]\([[:space:]]*<?[^)[:space:]>]+>?([[:space:]]+"[^"]*")?[[:space:]]*\)' |
+        tr '\r\n' '  ' <"$skill_file" | grep -oE '\]\([[:space:]]*<?[^)[:space:]>]+>?([[:space:]]+"[^"]*")?[[:space:]]*\)' |
             sed -E 's/^\]\([[:space:]]*<?//; s/[>)[:space:]].*$//'
-        tr -d '\r' <"$skill_file" | grep -E '^ {0,3}\[[^]]+\]:[[:space:]]*[^[:space:]]' |
+        tr -d '\r' <"$skill_file" | grep -E '^ {0,3}\[[^]]+\]:[[:space:]]*[^[:space:]]+([[:space:]]+"[^"]*")?[[:space:]]*$' |
             sed -E 's/^ *\[[^]]+\]:[[:space:]]*<?//; s/[>[:space:]].*$//'
     )
 done <<<"$skill_names"
@@ -172,7 +176,7 @@ done
 if [ -d "$plugin_dir" ]; then
     while IFS= read -r entry; do
         case "$entry" in
-            .claude-plugin | skills | references | LICENSE) ;;
+            .claude-plugin | skills | references | LICENSE | .DS_Store) ;;
             *) fail "Package entry '$entry' is outside the plugin package allowlist [.claude-plugin, skills, references, LICENSE]; update the allowlist in both validators if it is intended." ;;
         esac
     done < <(find "$plugin_dir" -mindepth 1 -maxdepth 1 -exec basename {} \;)
