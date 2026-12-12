@@ -120,3 +120,19 @@ ask	.claude/settings.json	PowerShell(git -c * push *)
 ask	.claude/settings.json	PowerShell(git -C * push *)
 ask	.claude/settings.json	PowerShell(gh pr create *)
 ask	.claude/settings.json	PowerShell(gh pr merge *)
+skill	-	architecting
+protection	plugins/almont/skills/architecting/SKILL.md	references/engineering.md
+protection	plugins/almont/skills/architecting/SKILL.md	Wait for the user's answer
+protection	plugins/almont/skills/architecting/SKILL.md	explicit approval of the list
+protection	plugins/almont/skills/architecting/SKILL.md	Never recommend a technology from memory alone
+protection	plugins/almont/skills/architecting/SKILL.md	Do not scaffold code
+protection	plugins/almont/skills/architecting/SKILL.md	Never overwrite an accepted ADR
+protection	plugins/almont/skills/architecting/SKILL.md	Writing the architecture does not authorize implementation, migration, or publication
+protection	plugins/almont/references/engineering.md	Only `implementing`, and only when bootstrapping a new project
+protection	plugins/almont/references/engineering.md	Creating a remote repository or publishing an initial base branch always needs a separate confirmation
+protection	plugins/almont/references/engineering.md	It never authorizes the migration itself
+parallel	plugins/almont/skills/architecting/SKILL.md	Delegate Independent Work
+parallel	plugins/almont/skills/architecting/SKILL.md	Follow Parallel Delegation
+parallel	plugins/almont/skills/architecting/SKILL.md	parallel read-only subagents
+parallel	plugins/almont/skills/architecting/SKILL.md	with the primary agent
+parallel	plugins/almont/references/engineering.md	Subagents in architecting are read-only
