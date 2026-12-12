@@ -5,6 +5,7 @@
 # itself is never modified. Works with Bash 3.2 and with BSD or GNU tools.
 set -uo pipefail
 export LC_ALL=C
+unset CDPATH
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 repo_root=$(cd "$script_dir/.." && pwd)
@@ -50,6 +51,8 @@ mutate() {
                     sed 's/^Version /Release /' "$path" >"$work/edited" && mv "$work/edited" "$path" ;;
                 drop-deny-rules)
                     grep -v '^deny' "$path" >"$work/edited" && mv "$work/edited" "$path" ;;
+                add-wrapped-link)
+                    printf '\n[x](\n./missing.md)\n' >>"$path" ;;
                 add-unknown-kind)
                     printf 'other\tCLAUDE.md\ttext\n' >>"$path" ;;
                 *) return 1 ;;
