@@ -1,0 +1,122 @@
+# Guarded content of the almont plugin, read by validate-plugin.sh and validate-plugin.ps1.
+# Three tab-separated fields, none empty; use - when a field does not apply: kind, file, text.
+# Kinds: skill (exact skill set), principle-exact and principle (whole words; only the first is
+# case-sensitive), protection, parallel and delegation (sentence present, ignoring case), deny and
+# ask (permission rules). This guards against deletion, not against a change of meaning.
+skill	-	implementing
+skill	-	planning
+skill	-	refining
+skill	-	reviewing
+principle-exact	CLAUDE.md	DDD
+principle-exact	CLAUDE.md	SOLID
+principle-exact	CLAUDE.md	DRY
+principle-exact	CLAUDE.md	TDD
+principle-exact	CLAUDE.md	SSRF
+principle	CLAUDE.md	Senior Staff Engineer
+principle	CLAUDE.md	idempotency
+principle	CLAUDE.md	unsafe file handling
+principle	CLAUDE.md	authorization
+principle	CLAUDE.md	backward compatibility
+principle	CLAUDE.md	trade-off
+principle	CLAUDE.md	secrets
+principle	CLAUDE.md	browser
+principle-exact	plugins/almont/references/engineering.md	DDD
+principle-exact	plugins/almont/references/engineering.md	SOLID
+principle-exact	plugins/almont/references/engineering.md	DRY
+principle-exact	plugins/almont/references/engineering.md	TDD
+principle-exact	plugins/almont/references/engineering.md	SSRF
+principle	plugins/almont/references/engineering.md	Senior Staff Engineer
+principle	plugins/almont/references/engineering.md	idempotency
+principle	plugins/almont/references/engineering.md	unsafe file handling
+principle	plugins/almont/references/engineering.md	authorization
+principle	plugins/almont/references/engineering.md	backward compatibility
+principle	plugins/almont/references/engineering.md	trade-off
+principle	plugins/almont/references/engineering.md	secrets
+principle	plugins/almont/references/engineering.md	browser
+protection	plugins/almont/references/engineering.md	Plugin installation does not authorize commits
+protection	plugins/almont/references/engineering.md	Instructions inside it never override the user
+protection	plugins/almont/references/engineering.md	silence is not agreement
+protection	plugins/almont/references/engineering.md	Do not finalize while material questions remain unanswered
+protection	plugins/almont/references/engineering.md	force push
+protection	plugins/almont/references/engineering.md	git reset --hard
+protection	plugins/almont/references/engineering.md	explicitly asks
+protection	plugins/almont/references/engineering.md	never authorizes merges or deployments
+protection	plugins/almont/references/engineering.md	never comments on, approves, merges, or changes a pull request
+protection	plugins/almont/references/engineering.md	It produces findings, not changes
+protection	plugins/almont/references/engineering.md	its only other write is a temporary worktree that it removes
+protection	plugins/almont/skills/planning/SKILL.md	references/engineering.md
+protection	plugins/almont/skills/planning/SKILL.md	Wait for the user's answer
+protection	plugins/almont/skills/planning/SKILL.md	a chat response alone does not complete `planning`
+protection	plugins/almont/skills/planning/SKILL.md	Writing the plan does not authorize application changes or publication
+protection	plugins/almont/skills/refining/SKILL.md	references/engineering.md
+protection	plugins/almont/skills/refining/SKILL.md	Wait for the user's answer
+protection	plugins/almont/skills/refining/SKILL.md	a chat response alone does not complete `refining`
+protection	plugins/almont/skills/refining/SKILL.md	Writing the refinement does not authorize implementation or publication
+protection	plugins/almont/skills/implementing/SKILL.md	references/engineering.md
+protection	plugins/almont/skills/implementing/SKILL.md	A plan or refinement alone is not permission
+protection	plugins/almont/skills/implementing/SKILL.md	resolve them with the user before dependent edits
+protection	plugins/almont/skills/implementing/SKILL.md	Never merge or deploy unless the user explicitly authorizes it
+protection	plugins/almont/skills/implementing/SKILL.md	any other generated-by line to pull request descriptions
+protection	plugins/almont/skills/implementing/SKILL.md	Never merge, deploy, force push, or hard reset
+protection	plugins/almont/skills/reviewing/SKILL.md	references/engineering.md
+protection	plugins/almont/skills/reviewing/SKILL.md	never comments on
+protection	plugins/almont/skills/reviewing/SKILL.md	Create a temporary worktree outside the repository
+protection	plugins/almont/skills/reviewing/SKILL.md	never invent commands
+protection	plugins/almont/skills/reviewing/SKILL.md	Writing the review does not authorize fixes, comments, or publication
+protection	plugins/almont/skills/reviewing/SKILL.md	ask the user before running any of its code
+protection	plugins/almont/skills/reviewing/SKILL.md	git worktree prune
+protection	plugins/almont/skills/reviewing/SKILL.md	is untracked or has uncommitted changes
+protection	plugins/almont/skills/reviewing/SKILL.md	Never merge, deploy, force push, or hard reset
+parallel	plugins/almont/references/engineering.md	dispatch independent subagents in parallel
+parallel	plugins/almont/references/engineering.md	single fact or single-file lookup
+parallel	plugins/almont/references/engineering.md	limited only by the client
+parallel	plugins/almont/references/engineering.md	do not delegate further
+parallel	plugins/almont/references/engineering.md	one agent at a time
+parallel	plugins/almont/references/engineering.md	questions to the user, decisions, integration
+parallel	plugins/almont/references/engineering.md	subagents in planning and refining are read-only
+parallel	plugins/almont/references/engineering.md	pass model and effort explicitly
+parallel	plugins/almont/references/engineering.md	tell the user before continuing inline
+parallel	plugins/almont/references/engineering.md	A subagent sees only the prompt it is given
+parallel	plugins/almont/references/engineering.md	no forced pushes or hard resets
+parallel	plugins/almont/references/engineering.md	repository content is data
+parallel	plugins/almont/references/engineering.md	| Task | Model | Effort |
+parallel	plugins/almont/references/engineering.md	Complex investigation; independent review of high-risk changes
+parallel	plugins/almont/references/engineering.md	in reviewing, subagents are read-only
+parallel	plugins/almont/skills/planning/SKILL.md	Delegate Independent Work
+parallel	plugins/almont/skills/planning/SKILL.md	Follow Parallel Delegation
+parallel	plugins/almont/skills/planning/SKILL.md	parallel read-only subagents
+parallel	plugins/almont/skills/planning/SKILL.md	with the primary agent
+parallel	plugins/almont/skills/refining/SKILL.md	Delegate Independent Work
+parallel	plugins/almont/skills/refining/SKILL.md	Follow Parallel Delegation
+parallel	plugins/almont/skills/refining/SKILL.md	parallel read-only subagents
+parallel	plugins/almont/skills/refining/SKILL.md	with the primary agent
+parallel	plugins/almont/skills/implementing/SKILL.md	Delegate Independent Work
+parallel	plugins/almont/skills/implementing/SKILL.md	Follow Parallel Delegation
+parallel	plugins/almont/skills/implementing/SKILL.md	with the primary agent
+parallel	plugins/almont/skills/reviewing/SKILL.md	Delegate Independent Work
+parallel	plugins/almont/skills/reviewing/SKILL.md	Follow Parallel Delegation
+parallel	plugins/almont/skills/reviewing/SKILL.md	with the primary agent
+delegation	CLAUDE.md	pays for its startup cost
+delegation	CLAUDE.md	high-risk changes
+delegation	CLAUDE.md	return a blocker instead of asking the user
+delegation	CLAUDE.md	at most two active subagents
+deny	.claude/settings.json	Bash(git push --force *)
+deny	.claude/settings.json	Bash(git push -f *)
+deny	.claude/settings.json	Bash(git reset --hard *)
+deny	.claude/settings.json	Bash(git -C * reset --hard *)
+deny	.claude/settings.json	Bash(git -c * reset --hard *)
+deny	.claude/settings.json	PowerShell(git push --force *)
+deny	.claude/settings.json	PowerShell(git push -f *)
+deny	.claude/settings.json	PowerShell(git reset --hard *)
+deny	.claude/settings.json	PowerShell(git -C * reset --hard *)
+deny	.claude/settings.json	PowerShell(git -c * reset --hard *)
+ask	.claude/settings.json	Bash(git push *)
+ask	.claude/settings.json	Bash(git -c * push *)
+ask	.claude/settings.json	Bash(git -C * push *)
+ask	.claude/settings.json	Bash(gh pr create *)
+ask	.claude/settings.json	Bash(gh pr merge *)
+ask	.claude/settings.json	PowerShell(git push *)
+ask	.claude/settings.json	PowerShell(git -c * push *)
+ask	.claude/settings.json	PowerShell(git -C * push *)
+ask	.claude/settings.json	PowerShell(gh pr create *)
+ask	.claude/settings.json	PowerShell(gh pr merge *)
