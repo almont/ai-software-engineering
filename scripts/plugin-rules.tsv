@@ -136,3 +136,6 @@ parallel	plugins/almont/skills/architecting/SKILL.md	Follow Parallel Delegation
 parallel	plugins/almont/skills/architecting/SKILL.md	parallel read-only subagents
 parallel	plugins/almont/skills/architecting/SKILL.md	with the primary agent
 parallel	plugins/almont/references/engineering.md	Subagents in architecting are read-only
+protection	plugins/almont/skills/architecting/SKILL.md	This phase writes only the architecture document
+protection	plugins/almont/references/engineering.md	never for project or user details
+protection	plugins/almont/references/engineering.md	A repository whose purpose is documentation is not new
