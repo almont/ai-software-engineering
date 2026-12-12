@@ -47,8 +47,9 @@ All durable repository documentation must be written in English.
 - `.claude-plugin/marketplace.json`: Claude Code catalog for user-scope installation.
 - `presets/`: reusable prompts for planning, implementation, review, reliability, security, tests, and flow mapping.
 - `templates/`: request, review, project overview, and decision log templates.
-- `scripts/validate-plugin.ps1`: PowerShell structural validation for the `almont` manifest, catalog, skills, documented version notes, key principles shared with `CLAUDE.md`, agent profiles, permission rules, and the role table.
-- `scripts/test-validate-plugin.ps1`: behavior tests for the validation script, run against a temporary copy.
+- `scripts/validate-plugin.sh` (macOS and Linux) and `scripts/validate-plugin.ps1` (Windows): structural validation for the `almont` manifest, catalog, skills, documented version notes, key principles shared with `CLAUDE.md`, agent profiles, permission rules, and the role table.
+- `scripts/test-validate-plugin.sh` and `scripts/test-validate-plugin.ps1`: behavior tests for the validation scripts, run against a temporary copy.
+- `scripts/plugin-rules.tsv` and `scripts/plugin-test-cases.tsv`: guarded content and test cases shared by both implementations.
 - `docs/`: usage, maintenance, project overview, and decision logs.
 
 ## Main Workflows
@@ -101,7 +102,7 @@ Use review presets in `presets/` to focus agents on engineering quality, securit
 
 Use the lightweight validation checklist in `docs/maintenance.md` for documentation changes. Documentation checks use standard file listing and search commands.
 
-Plugin validation additionally checks the manifest, catalog, skill frontmatter, and package-local references with `scripts/validate-plugin.ps1`, which also runs in the `Validate plugin` GitHub Actions workflow on every pull request and push to `main`. Follow the [plugin validation checklist](usage.md#validate-plugin-changes) for isolated installation and clean-repository smoke checks. Structural validation and observed live-client behavior must be reported separately.
+Plugin validation additionally checks the manifest, catalog, skill frontmatter, and package-local references with the validation script for the current system, which also runs on Windows, Linux, and macOS in the `Validate plugin` GitHub Actions workflow on every pull request and push to `main`. Follow the [plugin validation checklist](usage.md#validate-plugin-changes) for isolated installation and clean-repository smoke checks. Structural validation and observed live-client behavior must be reported separately.
 
 ## Documentation Governance
 
@@ -121,7 +122,7 @@ Use `templates/decision-log-entry.md` when adding new decision files.
 
 ## Current Design Decisions
 
-- The repository is documentation-first. Its only scripts are `scripts/validate-plugin.ps1`, a structural check for the `almont` plugin package, and the tests for that check.
+- The repository is documentation-first. Its only scripts are the structural check for the `almont` plugin package and the tests for that check, each in a Bash and a PowerShell version that share their rules and cases.
 - The primary no-copy distribution is the `almont` plugin, installed in client user storage with no companion files required in consuming repositories.
 - Plugin `planning` and `refining` generate Markdown results and link them in chat; `implementing` executes the agreed plan and technical refinement with task-related changes and opens stacked pull requests for its task; `reviewing` saves a report only. Every phase follows shared protections and existing consumer guidance without bootstrapping this repository's governance there.
 - `CLAUDE.md` is the canonical source for agent behavior in this repository.

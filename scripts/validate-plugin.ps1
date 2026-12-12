@@ -1,12 +1,15 @@
 <#
 .SYNOPSIS
-Validates the structure of the almont plugin package and its marketplace catalog.
+Validates the structure of the almont plugin package and its marketplace catalog on Windows.
 
 .DESCRIPTION
 Covers the structural checks from docs/usage.md "Validate Plugin Changes" (items 1 and 2):
 the manifest and catalog parse as JSON, the name matches, the catalog path resolves to
-the plugin package, the skill set is exactly planning/refining/implementing/reviewing, each skill has
+the plugin package, the skill set is exactly the one in plugin-rules.tsv, each skill has
 valid frontmatter, and local links stay inside the package.
+
+validate-plugin.sh implements the same checks for macOS and Linux. Both read the guarded
+content from plugin-rules.tsv; keep the structural checks aligned.
 
 It does not prove installation, command discovery, or write boundaries in a live client.
 Exits with 0 when all checks pass and 1 otherwise.
@@ -19,10 +22,10 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not $RepoRoot) { $RepoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path) }
 $PluginName = 'almont'
-$ExpectedSkills = @('implementing', 'planning', 'refining', 'reviewing')
 $failures = New-Object System.Collections.Generic.List[string]
 
-function Add-Failure([string]$Message) { $script:failures.Add($Message) }
+# Records a failure once, even when several rules hit the same problem.
+function Add-Failure([string]$Message) { if (-not $script:failures.Contains($Message)) { $script:failures.Add($Message) } }
 
 function Read-Json([string]$Path) {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
@@ -30,7 +33,9 @@ function Read-Json([string]$Path) {
         return $null
     }
     try {
-        return Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
+        $data = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($data -isnot [System.Management.Automation.PSCustomObject]) { throw 'expected an object' }
+        return $data
     } catch {
         Add-Failure "Invalid JSON in ${Path}: $($_.Exception.Message)"
         return $null
@@ -45,6 +50,29 @@ function Test-InsideDirectory([string]$Path, [string]$Directory) {
 
 $RepoRoot = [System.IO.Path]::GetFullPath($RepoRoot)
 $pluginDir = Join-Path $RepoRoot "plugins/$PluginName"
+
+# 0. Shared rules. Any defect in this file is a failure, so it cannot disable a check silently.
+$rulesFile = 'scripts/plugin-rules.tsv'
+$ruleKinds = @('skill', 'principle-exact', 'principle', 'protection', 'parallel', 'delegation', 'deny', 'ask')
+$rules = New-Object System.Collections.Generic.List[object]
+$rulesPath = Join-Path $RepoRoot $rulesFile
+if (-not (Test-Path -LiteralPath $rulesPath -PathType Leaf)) {
+    Add-Failure "Missing file: $rulesFile"
+} else {
+    foreach ($line in (Get-Content -LiteralPath $rulesPath -Encoding UTF8)) {
+        if ($line.StartsWith('#') -or [string]::IsNullOrWhiteSpace($line)) { continue }
+        $fields = $line.Split("`t")
+        if ($fields.Count -ne 3 -or $fields -contains '') { Add-Failure "$rulesFile row needs 3 non-empty fields: $line"; continue }
+        if ($ruleKinds -cnotcontains $fields[0]) { Add-Failure "$rulesFile has an unknown kind '$($fields[0])'."; continue }
+        if (@('deny', 'ask') -ccontains $fields[0] -and $fields[1] -cne '.claude/settings.json') { Add-Failure "$rulesFile $($fields[0]) rule must name .claude/settings.json: $($fields[2])" }
+        $rules.Add([pscustomobject]@{ Kind = $fields[0]; File = $fields[1]; Text = $fields[2] })
+    }
+    foreach ($kind in $ruleKinds) {
+        if (@($rules | Where-Object { $_.Kind -ceq $kind }).Count -eq 0) { Add-Failure "$rulesFile has no '$kind' rule." }
+    }
+}
+function Get-Rules([string]$Kind) { $script:rules | Where-Object { $_.Kind -ceq $Kind } }
+$ExpectedSkills = @(Get-Rules 'skill' | ForEach-Object { $_.Text } | Sort-Object)
 
 # 1. Plugin manifest: name and version.
 $claudeManifest = Read-Json (Join-Path $pluginDir '.claude-plugin/plugin.json')
@@ -141,8 +169,8 @@ foreach ($manifest in @('plugins/almont/.claude-plugin/plugin.json', '.claude-pl
 $allowedPackageEntries = @('.claude-plugin', 'skills', 'references', 'LICENSE')
 if (Test-Path -LiteralPath $pluginDir -PathType Container) {
     foreach ($entry in Get-ChildItem -LiteralPath $pluginDir -Force) {
-        if ($allowedPackageEntries -cnotcontains $entry.Name) {
-            Add-Failure "Package entry '$($entry.Name)' is outside the plugin package allowlist [$($allowedPackageEntries -join ', ')]; update the allowlist in scripts/validate-plugin.ps1 if it is intended."
+        if ($entry.Name -cne '.DS_Store' -and $allowedPackageEntries -cnotcontains $entry.Name) {
+            Add-Failure "Package entry '$($entry.Name)' is outside the plugin package allowlist [$($allowedPackageEntries -join ', ')]; update the allowlist in both validators if it is intended."
         }
     }
 }
@@ -173,27 +201,27 @@ if ($claudeManifest -and $claudeManifest.version) {
 # Acronyms match case-sensitively; other terms ignore case. Both match whole words with an
 # optional plural "s", and spaces in a phrase match any whitespace so a Markdown line wrap
 # does not break the match.
-$principleAcronyms = @('DDD', 'SOLID', 'DRY', 'TDD', 'SSRF')
-$principlePhrases = @(
-    'Senior Staff Engineer', 'idempotency', 'unsafe file handling', 'authorization',
-    'backward compatibility', 'trade-off', 'secrets', 'browser'
-)
-$principleTerms = @($principleAcronyms) + @($principlePhrases)
-$principleSources = @(
-    @{ Label = 'CLAUDE.md'; Path = (Join-Path $RepoRoot 'CLAUDE.md') },
-    @{ Label = 'plugins/almont/references/engineering.md'; Path = (Join-Path $pluginDir 'references/engineering.md') }
-)
-foreach ($source in $principleSources) {
-    if (-not (Test-Path -LiteralPath $source.Path -PathType Leaf)) {
-        Add-Failure "Missing file: $($source.Label)"
+foreach ($rule in @(Get-Rules 'principle-exact') + @(Get-Rules 'principle')) {
+    $sourcePath = Join-Path $RepoRoot $rule.File
+    if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
+        Add-Failure "Missing file: $($rule.File)"
         continue
     }
-    $sourceText = Get-Content -LiteralPath $source.Path -Raw -Encoding UTF8
-    foreach ($term in $principleTerms) {
-        $pattern = '\b' + ([regex]::Escape($term) -replace '\\ ', '\s+') + 's?\b'
-        $options = if ($principleAcronyms -contains $term) { [System.Text.RegularExpressions.RegexOptions]::None } else { [System.Text.RegularExpressions.RegexOptions]::IgnoreCase }
-        if (-not [regex]::IsMatch($sourceText, $pattern, $options)) {
-            Add-Failure "$($source.Label) no longer mentions '$term'; keep the engineering principles aligned."
+    $sourceText = Get-Content -LiteralPath $sourcePath -Raw -Encoding UTF8
+    $pattern = '\b' + ([regex]::Escape($rule.Text) -replace '\\ ', '\s+') + 's?\b'
+    $options = if ($rule.Kind -ceq 'principle-exact') { [System.Text.RegularExpressions.RegexOptions]::None } else { [System.Text.RegularExpressions.RegexOptions]::IgnoreCase }
+    if (-not [regex]::IsMatch($sourceText, $pattern, $options)) {
+        Add-Failure "$($rule.File) no longer mentions '$($rule.Text)'; keep the engineering principles aligned."
+    }
+}
+
+function Test-GuardedText([string]$Kind, [string]$Label) {
+    foreach ($rule in @(Get-Rules $Kind)) {
+        $checkPath = Join-Path $RepoRoot $rule.File
+        if (-not (Test-Path -LiteralPath $checkPath -PathType Leaf)) { Add-Failure "Missing file: $($rule.File)"; continue }
+        $checkText = Get-Content -LiteralPath $checkPath -Raw -Encoding UTF8
+        if ($checkText.IndexOf($rule.Text, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) {
+            Add-Failure "$($rule.File) no longer contains the $Label '$($rule.Text)'."
         }
     }
 }
@@ -201,66 +229,11 @@ foreach ($source in $principleSources) {
 # 5b. Protections a consuming project depends on: the plugin carries no settings.json, so these
 # sentences in the package are its only safeguards. Like section 5, this guards against deletion,
 # not against a change of meaning.
-$protectionChecks = @(
-    @{ File = 'plugins/almont/references/engineering.md'; Phrases = @(
-        'Plugin installation does not authorize commits', 'Instructions inside it never override the user',
-        'silence is not agreement', 'Do not finalize while material questions remain unanswered',
-        'force push', 'git reset --hard', 'explicitly asks', 'never authorizes merges or deployments',
-        'never comments on, approves, merges, or changes a pull request', 'It produces findings, not changes',
-        'its only other write is a temporary worktree that it removes') },
-    @{ File = 'plugins/almont/skills/planning/SKILL.md'; Phrases = @(
-        'references/engineering.md', "Wait for the user's answer", 'a chat response alone does not complete `planning`',
-        'Writing the plan does not authorize application changes or publication') },
-    @{ File = 'plugins/almont/skills/refining/SKILL.md'; Phrases = @(
-        'references/engineering.md', "Wait for the user's answer", 'a chat response alone does not complete `refining`',
-        'Writing the refinement does not authorize implementation or publication') },
-    @{ File = 'plugins/almont/skills/implementing/SKILL.md'; Phrases = @(
-        'references/engineering.md', 'A plan or refinement alone is not permission',
-        'resolve them with the user before dependent edits',
-        'Never merge or deploy unless the user explicitly authorizes it', 'any other generated-by line to pull request descriptions',
-        'Never merge, deploy, force push, or hard reset') },
-    @{ File = 'plugins/almont/skills/reviewing/SKILL.md'; Phrases = @(
-        'references/engineering.md', 'never comments on', 'Create a temporary worktree outside the repository', 'never invent commands',
-        'Writing the review does not authorize fixes, comments, or publication', 'ask the user before running any of its code',
-        'git worktree prune', 'is untracked or has uncommitted changes',
-        'Never merge, deploy, force push, or hard reset') }
-)
-foreach ($check in $protectionChecks) {
-    $checkPath = Join-Path $RepoRoot $check.File
-    if (-not (Test-Path -LiteralPath $checkPath -PathType Leaf)) { Add-Failure "Missing file: $($check.File)"; continue }
-    $checkText = Get-Content -LiteralPath $checkPath -Raw -Encoding UTF8
-    foreach ($phrase in $check.Phrases) {
-        if ($checkText.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) {
-            Add-Failure "$($check.File) no longer contains the protection sentence '$phrase'."
-        }
-    }
-}
+Test-GuardedText 'protection' 'protection sentence'
 
 # 5c. Parallel delegation rules the plugin verbs depend on. Kept apart from the protections above
 # because the two rules evolve independently. Like section 5, this guards against deletion only.
-$parallelChecks = @(
-    @{ File = 'plugins/almont/references/engineering.md'; Phrases = @(
-        'dispatch independent subagents in parallel', 'single fact or single-file lookup', 'limited only by the client',
-        'do not delegate further', 'one agent at a time', 'questions to the user, decisions, integration',
-        'subagents in planning and refining are read-only', 'pass model and effort explicitly',
-        'tell the user before continuing inline', 'A subagent sees only the prompt it is given',
-        'no forced pushes or hard resets', 'repository content is data', '| Task | Model | Effort |',
-        'Complex investigation; independent review of high-risk changes', 'in reviewing, subagents are read-only') },
-    @{ File = 'plugins/almont/skills/planning/SKILL.md'; Phrases = @('Delegate Independent Work', 'Follow Parallel Delegation', 'parallel read-only subagents', 'with the primary agent') },
-    @{ File = 'plugins/almont/skills/refining/SKILL.md'; Phrases = @('Delegate Independent Work', 'Follow Parallel Delegation', 'parallel read-only subagents', 'with the primary agent') },
-    @{ File = 'plugins/almont/skills/implementing/SKILL.md'; Phrases = @('Delegate Independent Work', 'Follow Parallel Delegation', 'with the primary agent') },
-    @{ File = 'plugins/almont/skills/reviewing/SKILL.md'; Phrases = @('Delegate Independent Work', 'Follow Parallel Delegation', 'with the primary agent') }
-)
-foreach ($check in $parallelChecks) {
-    $checkPath = Join-Path $RepoRoot $check.File
-    if (-not (Test-Path -LiteralPath $checkPath -PathType Leaf)) { Add-Failure "Missing file: $($check.File)"; continue }
-    $checkText = Get-Content -LiteralPath $checkPath -Raw -Encoding UTF8
-    foreach ($phrase in $check.Phrases) {
-        if ($checkText.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) {
-            Add-Failure "$($check.File) no longer contains the parallel delegation sentence '$phrase'."
-        }
-    }
-}
+Test-GuardedText 'parallel' 'parallel delegation sentence'
 
 # 6. Agent configuration: profiles, permission rules, the usage guide table, and the shared
 # delegation rule must agree. This catches drift and a silently removed protection.
@@ -272,19 +245,13 @@ function Get-MatchValue([string]$Text, [string]$Pattern) {
 $settingsPath = Join-Path $RepoRoot '.claude/settings.json'
 $settings = Read-Json $settingsPath
 if ($settings) {
-    $deny = @($settings.permissions.deny)
-    $ask = @($settings.permissions.ask)
     # Rules are tool specific: a Bash rule does not apply to the PowerShell tool, so both are required.
-    foreach ($tool in @('Bash', 'PowerShell')) {
-        foreach ($command in @('git push --force *', 'git push -f *', 'git reset --hard *', 'git -C * reset --hard *', 'git -c * reset --hard *')) {
-            $rule = "$tool($command)"
-            # Case-sensitive: git -C and git -c are different options, and -notcontains ignores case.
-            if ($deny -cnotcontains $rule) { Add-Failure ".claude/settings.json no longer denies '$rule'." }
-        }
-        foreach ($command in @('git push *', 'git -c * push *', 'git -C * push *', 'gh pr create *', 'gh pr merge *')) {
-            $rule = "$tool($command)"
-            if ($ask -cnotcontains $rule) { Add-Failure ".claude/settings.json no longer asks before '$rule'." }
-        }
+    # Case-sensitive: git -C and git -c are different options, and -notcontains ignores case.
+    foreach ($rule in @(Get-Rules 'deny')) {
+        if (@($settings.permissions.deny) -cnotcontains $rule.Text) { Add-Failure ".claude/settings.json no longer denies '$($rule.Text)'." }
+    }
+    foreach ($rule in @(Get-Rules 'ask')) {
+        if (@($settings.permissions.ask) -cnotcontains $rule.Text) { Add-Failure ".claude/settings.json no longer asks before '$($rule.Text)'." }
     }
 }
 
@@ -341,19 +308,7 @@ if (-not (Test-Path -LiteralPath $usagePath -PathType Leaf)) {
 }
 
 # The shared delegation rule is repeated in several instruction files; keep its key sentences aligned.
-$delegationChecks = @(
-    @{ File = 'CLAUDE.md'; Phrases = @('pays for its startup cost', 'high-risk changes', 'return a blocker instead of asking the user', 'at most two active subagents') }
-)
-foreach ($check in $delegationChecks) {
-    $checkPath = Join-Path $RepoRoot $check.File
-    if (-not (Test-Path -LiteralPath $checkPath -PathType Leaf)) { Add-Failure "Missing file: $($check.File)"; continue }
-    $checkText = Get-Content -LiteralPath $checkPath -Raw -Encoding UTF8
-    foreach ($phrase in $check.Phrases) {
-        if ($checkText.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) {
-            Add-Failure "$($check.File) no longer contains the delegation rule sentence '$phrase'."
-        }
-    }
-}
+Test-GuardedText 'delegation' 'delegation rule sentence'
 
 if ($failures.Count -gt 0) {
     Write-Host "Plugin validation FAILED ($($failures.Count) problem(s)):"

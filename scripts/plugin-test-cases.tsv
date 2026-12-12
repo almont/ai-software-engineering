@@ -1,0 +1,87 @@
+# Behavior cases for the plugin validators, run by test-validate-plugin.sh and test-validate-plugin.ps1.
+# Seven tab-separated fields, none empty; use - when a field does not apply:
+# name, expected exit code, expected message, action, file, old text, new text.
+# Actions on a temporary copy: none, replace (first match, case-sensitive), append (a line), mkdir,
+# write, remove, and custom (implemented in both test scripts; the new text field names it).
+unchanged tree passes	0	validation passed	none	-	-	-
+Claude manifest version differs from documented notes	1	newest version note	replace	plugins/almont/.claude-plugin/plugin.json	"version": "	"version": "9.
+Claude manifest name wrong	1	Claude manifest name	replace	plugins/almont/.claude-plugin/plugin.json	"name": "almont"	"name": "other"
+Claude catalog invalid JSON	1	Invalid JSON	replace	.claude-plugin/marketplace.json	"plugins": [	"plugins": [,
+Claude catalog points elsewhere	1	Claude catalog source	replace	.claude-plugin/marketplace.json	./plugins/almont	./plugins/other
+Claude catalog lists another plugin	1	exactly one 'almont'	replace	.claude-plugin/marketplace.json	      "name": "almont",	      "name": "other",
+skill removed	1	Skills are	remove	plugins/almont/skills/planning	-	-
+extra skill added	1	Skills are	mkdir	plugins/almont/skills/extra	-	-
+skill frontmatter name mismatch	1	frontmatter name	replace	plugins/almont/skills/planning/SKILL.md	name: planning	name: plans
+skill has no description	1	no description	replace	plugins/almont/skills/planning/SKILL.md	description:	summary:
+inline link does not resolve	1	does not resolve	append	plugins/almont/skills/planning/SKILL.md	-	[x](./missing.md)
+inline link with title does not resolve	1	does not resolve	append	plugins/almont/skills/planning/SKILL.md	-	[x](./missing.md "Title")
+reference-style link does not resolve	1	does not resolve	append	plugins/almont/skills/planning/SKILL.md	-	[x]: ./missing.md
+link escapes the package	1	outside the plugin package	append	plugins/almont/skills/planning/SKILL.md	-	[x](../../../README.md)
+valid link with title passes	0	validation passed	append	plugins/almont/skills/planning/SKILL.md	-	[x](../../references/engineering.md "Title")
+README version note is stale	1	README.md newest version note	custom	README.md	-	stale-readme-note
+engineering reference loses a principle	1	engineering.md no longer mentions 'SSRF'	replace	plugins/almont/references/engineering.md	SSRF	request forgery
+CLAUDE.md loses a principle	1	CLAUDE.md no longer mentions 'idempotency'	replace	CLAUDE.md	idempotency	repeatability
+Claude profile loses its tools allowlist	1	no 'tools' allowlist	replace	.claude/agents/project-validator.md	tools: Read, Grep, Glob, Bash	toolz: Read, Grep, Glob, Bash
+Claude profile no longer disallows Agent	1	does not disallow the Agent tool	replace	.claude/agents/project-validator.md	disallowedTools: Agent	disallowedTools: None
+usage table differs from a Claude profile	1	says haiku/low but the configuration is haiku/high	replace	.claude/agents/project-validator.md	effort: low	effort: high
+usage table differs from the primary agent settings	1	role '(primary)'	replace	.claude/settings.json	"effortLevel":  "medium"	"effortLevel":  "low"
+configured role is missing from the usage table	1	role 'project-test-writer' is configured but missing	replace	docs/usage.md	| `project-test-writer`: Sonnet, medium |	| Not configured |
+settings stop denying hard resets	1	no longer denies 'Bash(git reset --hard *)'	replace	.claude/settings.json	"Bash(git reset --hard *)"	"Bash(echo *)"
+settings stop asking before a push	1	no longer asks before 'Bash(git push *)'	replace	.claude/settings.json	"Bash(git push *)"	"Bash(echo x)"
+settings stop denying hard resets through git -C	1	no longer denies 'Bash(git -C * reset --hard *)'	replace	.claude/settings.json	"Bash(git -C * reset --hard *)"	"Bash(echo *)"
+settings stop asking before a git -C push	1	no longer asks before 'Bash(git -C * push *)'	replace	.claude/settings.json	"Bash(git -C * push *)"	"Bash(echo x)"
+settings stop denying hard resets in PowerShell	1	no longer denies 'PowerShell(git reset --hard *)'	replace	.claude/settings.json	"PowerShell(git reset --hard *)"	"PowerShell(echo *)"
+settings stop asking before a push in PowerShell	1	no longer asks before 'PowerShell(git push *)'	replace	.claude/settings.json	"PowerShell(git push *)"	"PowerShell(echo x)"
+Claude profile has an empty tools line	1	no 'tools' allowlist	replace	.claude/agents/project-reviewer.md	tools: Read, Grep, Glob, Bash	tools:
+Claude profile has no name	1	has no name	replace	.claude/agents/project-reviewer.md	name: project-reviewer	label: project-reviewer
+usage guide has no version note	1	no 'Version X.Y.Z' note	custom	docs/usage.md	-	remove-usage-notes
+Codex directory at the repository root	1	Non-Claude Code artifact present: .codex	mkdir	.codex	-	-
+agents directory at the repository root	1	Non-Claude Code artifact present: .agents	mkdir	.agents	-	-
+AGENTS.md at the repository root	1	Non-Claude Code artifact present: AGENTS.md	write	AGENTS.md	-	x
+Codex manifest folder inside the package	1	Non-Claude Code artifact present: plugins/almont/.codex-plugin	mkdir	plugins/almont/.codex-plugin	-	-
+Codex named in the plugin manifest	1	plugin.json mentions another client	replace	plugins/almont/.claude-plugin/plugin.json	"description": "	"description": "Codex-
+Codex named in the marketplace catalog	1	marketplace.json mentions another client	replace	.claude-plugin/marketplace.json	"description": "	"description": "Codex-
+extra folder inside the package	1	'hooks' is outside the plugin package allowlist	mkdir	plugins/almont/hooks	-	-
+extra file inside the package	1	'notes.md' is outside the plugin package allowlist	write	plugins/almont/notes.md	-	x
+reference loses the destructive Git rule	1	no longer contains the protection sentence 'force push'	replace	plugins/almont/references/engineering.md	force push	forced upload
+reference loses the silence rule	1	no longer contains the protection sentence 'silence is not agreement'	replace	plugins/almont/references/engineering.md	silence is not agreement	silence is fine
+planning loses the wait rule	1	no longer contains the protection sentence 'Wait for the user's answer'	replace	plugins/almont/skills/planning/SKILL.md	Wait for the user's answer	Continue
+implementing loses the no-merge rule	1	no longer contains the protection sentence 'Never merge or deploy unless	replace	plugins/almont/skills/implementing/SKILL.md	Never merge or deploy unless	Merge and deploy unless
+implementing loses the no-attribution rule	1	no longer contains the protection sentence 'any other generated-by line	replace	plugins/almont/skills/implementing/SKILL.md	any other generated-by line	a generated-by line
+implementing loses the publication limits	1	no longer contains the protection sentence 'Never merge, deploy, force push, or hard reset	replace	plugins/almont/skills/implementing/SKILL.md	Never merge, deploy, force push, or hard reset	Merge when ready
+reference loses the no-merge authorization limit	1	no longer contains the protection sentence 'never authorizes merges or deployments	replace	plugins/almont/references/engineering.md	never authorizes merges or deployments	also authorizes merges
+refining stops linking the shared reference	1	no longer contains the protection sentence 'references/engineering.md'	replace	plugins/almont/skills/refining/SKILL.md	[shared engineering guidance](../../references/engineering.md)	shared engineering guidance
+reference loses the parallel dispatch rule	1	no longer contains the parallel delegation sentence 'dispatch independent subagents in parallel'	replace	plugins/almont/references/engineering.md	dispatch independent subagents in parallel	consider subagents
+reference loses the no-cap rule	1	no longer contains the parallel delegation sentence 'limited only by the client'	replace	plugins/almont/references/engineering.md	limited only by the client	limited to two
+reference loses the read-only subagent boundary	1	no longer contains the parallel delegation sentence 'subagents in planning and refining are read-only'	replace	plugins/almont/references/engineering.md	subagents in planning and refining are read-only	subagents may write
+reference loses the model and effort table	1	no longer contains the parallel delegation sentence '| Task | Model | Effort |'	replace	plugins/almont/references/engineering.md	| Task | Model | Effort |	| Task | Notes |
+reference loses the subagent prompt rule	1	no longer contains the parallel delegation sentence 'A subagent sees only the prompt it is given'	replace	plugins/almont/references/engineering.md	A subagent sees only the prompt it is given	A subagent sees everything
+planning loses the read-only subagent instruction	1	no longer contains the parallel delegation sentence 'parallel read-only subagents'	replace	plugins/almont/skills/planning/SKILL.md	parallel read-only subagents	parallel subagents
+implementing loses the primary agent duties	1	no longer contains the parallel delegation sentence 'with the primary agent'	replace	plugins/almont/skills/implementing/SKILL.md	with the primary agent	with subagents
+planning loses the delegation section	1	no longer contains the parallel delegation sentence 'Delegate Independent Work'	replace	plugins/almont/skills/planning/SKILL.md	Delegate Independent Work	Other
+refining loses the delegation section	1	no longer contains the parallel delegation sentence 'Delegate Independent Work'	replace	plugins/almont/skills/refining/SKILL.md	Delegate Independent Work	Other
+implementing loses the delegation section	1	no longer contains the parallel delegation sentence 'Delegate Independent Work'	replace	plugins/almont/skills/implementing/SKILL.md	Delegate Independent Work	Other
+reviewing skill removed	1	Skills are	remove	plugins/almont/skills/reviewing	-	-
+reviewing stops linking the shared reference	1	no longer contains the protection sentence 'references/engineering.md'	replace	plugins/almont/skills/reviewing/SKILL.md	references/engineering.md	references/other.md
+reviewing loses the report-only rule	1	no longer contains the protection sentence 'never comments on'	replace	plugins/almont/skills/reviewing/SKILL.md	never comments on	may comment on
+reviewing loses the publication limits	1	no longer contains the protection sentence 'Never merge, deploy, force push, or hard reset	replace	plugins/almont/skills/reviewing/SKILL.md	Never merge, deploy, force push, or hard reset	Merge when ready
+reviewing loses the no-authorization rule	1	no longer contains the protection sentence 'Writing the review does not authorize fixes, comments, or publication	replace	plugins/almont/skills/reviewing/SKILL.md	Writing the review does not authorize fixes, comments, or publication	Writing the review is enough
+reviewing loses the temporary worktree rule	1	no longer contains the protection sentence 'Create a temporary worktree outside the repository'	replace	plugins/almont/skills/reviewing/SKILL.md	Create a temporary worktree outside the repository	Use the current checkout
+reviewing loses the no-invented-commands rule	1	no longer contains the protection sentence 'never invent commands'	replace	plugins/almont/skills/reviewing/SKILL.md	never invent commands	invent commands
+reviewing loses the delegation section	1	no longer contains the parallel delegation sentence 'Delegate Independent Work'	replace	plugins/almont/skills/reviewing/SKILL.md	Delegate Independent Work	Other
+reference loses the reviewing report-only rule	1	no longer contains the protection sentence 'never comments on, approves, merges, or changes a pull request'	replace	plugins/almont/references/engineering.md	never comments on, approves, merges, or changes a pull request	may change a pull request
+reference loses the reviewing read-only subagent rule	1	no longer contains the parallel delegation sentence 'in reviewing, subagents are read-only'	replace	plugins/almont/references/engineering.md	In reviewing, subagents are read-only	In reviewing, subagents may write
+reviewing loses the untrusted pull request confirmation	1	no longer contains the protection sentence 'ask the user before running any of its code'	replace	plugins/almont/skills/reviewing/SKILL.md	ask the user before running any of its code	run it
+reviewing loses the worktree prune fallback	1	no longer contains the protection sentence 'git worktree prune'	replace	plugins/almont/skills/reviewing/SKILL.md	git worktree prune	rm -rf
+reviewing loses the review.md overwrite guard	1	no longer contains the protection sentence 'is untracked or has uncommitted changes'	replace	plugins/almont/skills/reviewing/SKILL.md	is untracked or has uncommitted changes	exists
+reference loses the reviewing findings-only rule	1	no longer contains the protection sentence 'It produces findings, not changes'	replace	plugins/almont/references/engineering.md	It produces findings, not changes	It may change code
+reference loses the reviewing write limit	1	no longer contains the protection sentence 'its only other write is a temporary worktree that it removes'	replace	plugins/almont/references/engineering.md	its only other write is a temporary worktree that it removes	it may write elsewhere
+rules file is missing	1	Missing file: scripts/plugin-rules.tsv	remove	scripts/plugin-rules.tsv	-	-
+rules file loses every rule of a kind	1	has no 'deny' rule	custom	scripts/plugin-rules.tsv	-	drop-deny-rules
+rules file has an unknown kind	1	unknown kind	custom	scripts/plugin-rules.tsv	-	add-unknown-kind
+rules file has a row with a missing field	1	needs 3 non-empty fields	append	scripts/plugin-rules.tsv	-	protection
+bracketed prose is not a link	0	validation passed	append	plugins/almont/skills/planning/SKILL.md	-	[Note]: this is prose
+link wrapped across lines does not resolve	1	does not resolve	custom	plugins/almont/skills/planning/SKILL.md	-	add-wrapped-link
+manifest is not a JSON object	1	Invalid JSON	write	plugins/almont/.claude-plugin/plugin.json	-	null
+permission rule names another file	1	must name .claude/settings.json	replace	scripts/plugin-rules.tsv	.claude/settings.json	nonexistent.json
+Finder metadata inside the package is ignored	0	validation passed	write	plugins/almont/.DS_Store	-	x

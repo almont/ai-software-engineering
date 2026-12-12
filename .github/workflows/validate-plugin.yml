@@ -22,3 +22,20 @@ jobs:
       - name: Test the validation script
         shell: powershell
         run: ./scripts/test-validate-plugin.ps1
+
+  validate-plugin-unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # /bin/bash is Bash 3.2 on macOS, the oldest version the scripts support.
+      - name: Validate almont plugin structure
+        run: /bin/bash scripts/validate-plugin.sh
+      - name: Test the validation script
+        run: /bin/bash scripts/test-validate-plugin.sh
